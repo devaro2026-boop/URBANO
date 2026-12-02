@@ -42,6 +42,8 @@ import {
   Sparkles,
   Radio,
   Edit3,
+  ExternalLink,
+  PlusCircle,
 } from 'lucide-react';
 import { BusLine, BusStop, IncidentReport, TurnManeuver } from '../types/bus';
 import { soundService } from '../services/audio';
@@ -49,6 +51,7 @@ import { StorageService, DriverSettings } from '../services/storage';
 import { RoutingService } from '../services/routingService';
 import { GpsTrackRecorderWidget } from './GpsTrackRecorderWidget';
 import { EditLineModal } from './EditLineModal';
+import { OpenExternalMapsModal } from './OpenExternalMapsModal';
 import { FORTALEZA_TERMINALS } from '../data/fortalezaTerminals';
 import { useGpsRecorder } from '../hooks/useGpsRecorder';
 import {
@@ -60,11 +63,12 @@ import {
 } from '../services/geoUtils';
 
 interface DriverNavigationProps {
-  selectedLine: BusLine;
+  selectedLine: BusLine | null;
   onSelectLine: (lineId: string) => void;
   allLines: BusLine[];
   settings: DriverSettings;
   onUpdateSettings: (settings: DriverSettings) => void;
+  onNavigateToAdmin?: () => void;
 }
 
 export const DriverNavigation: React.FC<DriverNavigationProps> = ({
@@ -73,6 +77,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
   allLines,
   settings,
   onUpdateSettings,
+  onNavigateToAdmin,
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -95,13 +100,15 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
   const [showStopsList, setShowStopsList] = useState(false);
   const [showStreetsModal, setShowStreetsModal] = useState(false);
   const [showItineraryPortalModal, setShowItineraryPortalModal] = useState(false);
-  const [searchLineId, setSearchLineId] = useState<string>(selectedLine.id);
+  const [searchLineId, setSearchLineId] = useState<string>(selectedLine?.id || '');
   const [showIncidentModal, setShowIncidentModal] = useState(false);
   const [showEditLineModal, setShowEditLineModal] = useState(false);
-  const [showGpsRecorderWidget, setShowGpsRecorderWidget] = useState(false);
+  const [showExternalMapsModal, setShowExternalMapsModal] = useState(false);
+  const [showGpsRecorderWidget, setShowGpsRecorderWidget] = useState<boolean>(() => !selectedLine);
   const [routeTracedBanner, setRouteTracedBanner] = useState(false);
   const [isSnappingStreets, setIsSnappingStreets] = useState(false);
   const [streetSnapBanner, setStreetSnapBanner] = useState(false);
+  const [geoWarningBanner, setGeoWarningBanner] = useState<string | null>(null);
   const [isMobileCockpitExpanded, setIsMobileCockpitExpanded] = useState(false);
   const [isCleanMapMode, setIsCleanMapMode] = useState(false);
   const [showMobileRouteMenu, setShowMobileRouteMenu] = useState(false);
@@ -122,6 +129,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
 
   // Recalculates line route with OSRM street-following engine
   const handleSnapToStreets = async () => {
+    if (!selectedLine) return;
     setIsSnappingStreets(true);
     try {
       const updated = await RoutingService.recalculateLineRoutes(selectedLine);
@@ -139,7 +147,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
   };
 
   // GPS & Simulation state
-  const [gpsMode, setGpsMode] = useState<'real' | 'simulated'>('simulated');
+  const [gpsMode, setGpsMode] = useState<'real' | 'simulated'>(() => (selectedLine ? 'simulated' : 'real'));
   const [isSimulating, setIsSimulating] = useState(false);
   const [simSpeedMultiplier, setSimSpeedMultiplier] = useState(1);
   const [simStepIndex, setSimStepIndex] = useState(0);
@@ -148,27 +156,31 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
   const [currentSpeed, setCurrentSpeed] = useState(0); // km/h
   const [currentHeading, setCurrentHeading] = useState(0); // degrees
   const [currentCoords, setCurrentCoords] = useState<[number, number]>(() => {
-    return selectedLine.routePathIda[0] || [-3.7745, -38.5630];
+    return selectedLine?.routePathIda[0] || [-3.7319, -38.5267];
   });
-  const [passengerCount, setPassengerCount] = useState(24);
+  const [passengerCount, setPassengerCount] = useState(0);
   const [incidentType, setIncidentType] = useState<IncidentReport['type']>('transito_intenso');
   const [incidentDesc, setIncidentDesc] = useState('');
   const [incidentSuccess, setIncidentSuccess] = useState(false);
 
   // Active stops, maneuvers and path based on direction
   const activeStops = useMemo(() => {
+    if (!selectedLine) return [];
     return direction === 'ida' ? selectedLine.stopsIda : selectedLine.stopsVolta;
   }, [direction, selectedLine]);
 
   const activeManeuvers = useMemo(() => {
+    if (!selectedLine) return [];
     return direction === 'ida' ? selectedLine.maneuversIda || [] : selectedLine.maneuversVolta || [];
   }, [direction, selectedLine]);
 
   const activeStreets = useMemo(() => {
+    if (!selectedLine) return [];
     return direction === 'ida' ? selectedLine.streetListIda || [] : selectedLine.streetListVolta || [];
   }, [direction, selectedLine]);
 
   const activePath = useMemo(() => {
+    if (!selectedLine) return [];
     return direction === 'ida' ? selectedLine.routePathIda : selectedLine.routePathVolta;
   }, [direction, selectedLine]);
 
@@ -209,7 +221,8 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
   }, [currentCoords, nextManeuver]);
 
   // Speed warning threshold
-  const isOverSpeed = currentSpeed > selectedLine.speedLimit;
+  const activeSpeedLimit = selectedLine?.speedLimit || 50;
+  const isOverSpeed = currentSpeed > activeSpeedLimit;
 
   // Helper for turn icons
   const renderTurnIcon = (turnType: TurnManeuver['turnType']) => {
@@ -275,7 +288,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
       terminalsLayerRef.current = L.layerGroup().addTo(map);
       recordedGpsLayerRef.current = L.layerGroup().addTo(map);
 
-      // Initial fit to route
+      // Initial fit to route, or center on device location if no route saved yet
       setTimeout(() => {
         map.invalidateSize();
         if (activePath.length > 0) {
@@ -283,6 +296,16 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
           if (bounds.isValid()) {
             map.fitBounds(bounds, { padding: [60, 60], maxZoom: 16 });
           }
+        } else if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              const coords: [number, number] = [pos.coords.latitude, pos.coords.longitude];
+              setCurrentCoords(coords);
+              map.setView(coords, 15);
+            },
+            () => {},
+            { enableHighAccuracy: true, timeout: 6000 }
+          );
         }
       }, 200);
     }
@@ -351,8 +374,12 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
       });
       const liveMarker = L.marker(latestPt, { icon: liveIcon, zIndexOffset: 1000 });
       layer.addLayer(liveMarker);
+
+      if (mapInstanceRef.current && (gpsPoints.length === 1 || isFollowingBus)) {
+        mapInstanceRef.current.panTo(latestPt, { animate: true });
+      }
     }
-  }, [gpsPoints, gpsMarkedStops]);
+  }, [gpsPoints, gpsMarkedStops, isFollowingBus]);
 
 
   // Update map tiles when theme changes
@@ -379,7 +406,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
 
   // KEY: Whenever line or direction changes, reset coordinates and fit bounds to the route!
   useEffect(() => {
-    if (activePath.length > 0) {
+    if (selectedLine && activePath.length > 0) {
       setCurrentCoords(activePath[0]);
       setCurrentStopIndex(0);
       setCurrentManeuverIndex(0);
@@ -396,17 +423,33 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
         }
       }
     }
-  }, [selectedLine.id, direction]);
+  }, [selectedLine?.id, direction]);
 
   // Redraw High-Visibility Route Polylines and Markers
   useEffect(() => {
     const map = mapInstanceRef.current;
-    if (!map || activePath.length === 0) return;
+    if (!map) return;
 
     // Remove existing route polylines
-    if (routeCasingLayerRef.current) map.removeLayer(routeCasingLayerRef.current);
-    if (routeLineLayerRef.current) map.removeLayer(routeLineLayerRef.current);
-    if (routeDashedLayerRef.current) map.removeLayer(routeDashedLayerRef.current);
+    if (routeCasingLayerRef.current) {
+      map.removeLayer(routeCasingLayerRef.current);
+      routeCasingLayerRef.current = null;
+    }
+    if (routeLineLayerRef.current) {
+      map.removeLayer(routeLineLayerRef.current);
+      routeLineLayerRef.current = null;
+    }
+    if (routeDashedLayerRef.current) {
+      map.removeLayer(routeDashedLayerRef.current);
+      routeDashedLayerRef.current = null;
+    }
+
+    if (!selectedLine || activePath.length === 0) {
+      if (terminalsLayerRef.current) terminalsLayerRef.current.clearLayers();
+      if (stopMarkersLayerRef.current) stopMarkersLayerRef.current.clearLayers();
+      if (maneuverMarkersLayerRef.current) maneuverMarkersLayerRef.current.clearLayers();
+      return;
+    }
 
     // 1. Dark glowing casing polyline
     const casing = L.polyline(activePath, {
@@ -674,7 +717,8 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
     if (gpsMode !== 'real') return;
 
     if (!navigator.geolocation) {
-      alert('Geolocalização não é suportada neste navegador.');
+      setGeoWarningBanner('Geolocalização não é suportada neste navegador.');
+      setTimeout(() => setGeoWarningBanner(null), 4000);
       setGpsMode('simulated');
       return;
     }
@@ -699,7 +743,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
         setCurrentCoords(newCoords);
 
         // Speed warning sound
-        if (settings.speedWarning && kmh > selectedLine.speedLimit) {
+        if (settings.speedWarning && kmh > activeSpeedLimit) {
           soundService.playSpeedWarning();
         }
 
@@ -738,7 +782,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
     settings.speedWarning,
     settings.autoAdvanceStops,
     settings.geofenceRadiusMeters,
-    selectedLine.speedLimit,
+    activeSpeedLimit,
     nextStop,
     nextManeuver,
     handleAdvanceStop,
@@ -829,11 +873,12 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
   // Submit Incident to CCO
   const handleSubmitIncident = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedLine) return;
     const newReport: IncidentReport = {
       id: 'inc-' + Date.now(),
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       lineCode: selectedLine.code,
-      vehiclePrefix: selectedLine.activePrefix || '02501',
+      vehiclePrefix: selectedLine.activePrefix || '001',
       driverName: settings.driverName,
       type: incidentType,
       description: incidentDesc || 'Alerta registrado pelo motorista durante itinerário.',
@@ -856,245 +901,296 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
     <div className="flex flex-col h-[calc(100vh-64px)] w-full overflow-hidden bg-slate-950 text-slate-100">
       {/* Top Driver Bar: Responsive (compact on mobile, rich on desktop) */}
       <div className="bg-slate-900 border-b border-slate-800 px-3 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-2 z-10 shadow-md">
-        {/* Mobile View: Sleek compact header */}
-        <div className="flex sm:hidden items-center justify-between w-full gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <button
-              onClick={fitRouteOnMap}
-              className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-white text-xs shadow-md flex-shrink-0"
-              style={{ backgroundColor: selectedLine.color }}
-              title="Enquadrar no mapa"
-            >
-              {selectedLine.code}
-            </button>
-            <div className="min-w-0">
-              <h2 className="font-extrabold text-xs text-white truncate leading-tight">
-                {selectedLine.code} - {selectedLine.name}
-              </h2>
-              <span className="text-[10px] text-emerald-400 font-semibold">
-                {activePath.length} pts • {selectedLine.activePrefix || '02501'}
-              </span>
+        {!selectedLine ? (
+          /* Empty State Header: Ready to record new routes */
+          <div className="flex items-center justify-between w-full gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-purple-400 flex-shrink-0">
+                <Radio className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="font-extrabold text-xs sm:text-sm text-white truncate">
+                  Nenhuma linha salva • Modo Gravação
+                </h2>
+                <p className="text-[11px] text-slate-400 truncate">
+                  Grave um trajeto por GPS no mapa ou cadastre uma nova linha manualmente
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-1.5 flex-shrink-0">
-            {/* Direction toggle compact */}
-            <div className="bg-slate-950 p-0.5 rounded-lg border border-slate-800 flex items-center text-[11px]">
+            <div className="flex items-center gap-2 flex-shrink-0">
               <button
-                onClick={() => {
-                  setDirection('ida');
-                  setCurrentStopIndex(0);
-                  setCurrentManeuverIndex(0);
-                  setSimStepIndex(0);
-                }}
-                className={`px-2 py-0.5 font-bold rounded-md transition ${
-                  direction === 'ida'
-                    ? 'bg-emerald-600 text-white'
-                    : 'text-slate-400 hover:text-white'
+                onClick={() => setShowGpsRecorderWidget(!showGpsRecorderWidget)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md transition ${
+                  isGpsRecording
+                    ? 'bg-purple-600 text-white animate-pulse'
+                    : 'bg-purple-600 hover:bg-purple-500 text-white'
                 }`}
               >
-                Ida
+                <Radio className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">
+                  {isGpsRecording ? 'Gravando GPS...' : 'Gravar Nova Linha (GPS)'}
+                </span>
+                <span className="sm:hidden">{isGpsRecording ? 'Gravando' : 'Gravar GPS'}</span>
               </button>
-              <button
-                onClick={() => {
-                  setDirection('volta');
-                  setCurrentStopIndex(0);
-                  setCurrentManeuverIndex(0);
-                  setSimStepIndex(0);
-                }}
-                className={`px-2 py-0.5 font-bold rounded-md transition ${
-                  direction === 'volta'
-                    ? 'bg-emerald-600 text-white'
-                    : 'text-slate-400 hover:text-white'
-                }`}
+
+              {onNavigateToAdmin && (
+                <button
+                  onClick={onNavigateToAdmin}
+                  className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition"
+                >
+                  <PlusCircle className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Cadastrar Manual</span>
+                  <span className="sm:hidden">Nova</span>
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Mobile View: Sleek compact header */}
+            <div className="flex sm:hidden items-center justify-between w-full gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <button
+                  onClick={fitRouteOnMap}
+                  className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-white text-xs shadow-md flex-shrink-0"
+                  style={{ backgroundColor: selectedLine.color }}
+                  title="Enquadrar no mapa"
+                >
+                  {selectedLine.code}
+                </button>
+                <div className="min-w-0">
+                  <h2 className="font-extrabold text-xs text-white truncate leading-tight">
+                    {selectedLine.code} - {selectedLine.name}
+                  </h2>
+                  <span className="text-[10px] text-emerald-400 font-semibold">
+                    {activePath.length} pts • {selectedLine.activePrefix || '001'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                {/* Direction toggle compact */}
+                <div className="bg-slate-950 p-0.5 rounded-lg border border-slate-800 flex items-center text-[11px]">
+                  <button
+                    onClick={() => {
+                      setDirection('ida');
+                      setCurrentStopIndex(0);
+                      setCurrentManeuverIndex(0);
+                      setSimStepIndex(0);
+                    }}
+                    className={`px-2 py-0.5 font-bold rounded-md transition ${
+                      direction === 'ida'
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Ida
+                  </button>
+                  <button
+                    onClick={() => {
+                      setDirection('volta');
+                      setCurrentStopIndex(0);
+                      setCurrentManeuverIndex(0);
+                      setSimStepIndex(0);
+                    }}
+                    className={`px-2 py-0.5 font-bold rounded-md transition ${
+                      direction === 'volta'
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Volta
+                  </button>
+                </div>
+
+                {/* Toggle Clean Map Mode */}
+                <button
+                  onClick={() => setIsCleanMapMode(!isCleanMapMode)}
+                  className={`p-1.5 rounded-lg border transition ${
+                    isCleanMapMode
+                      ? 'bg-emerald-600 border-emerald-500 text-white'
+                      : 'bg-slate-800 border-slate-700 text-slate-300'
+                  }`}
+                  title={isCleanMapMode ? 'Restaurar painéis' : 'Modo Mapa Limpo (esconder painéis)'}
+                >
+                  {isCleanMapMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                </button>
+
+                {/* Mobile Actions Drawer Trigger */}
+                <button
+                  onClick={() => setShowMobileRouteMenu(true)}
+                  className="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center gap-1 shadow-md"
+                  title="Ações da Linha e Ferramentas"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Ações</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Desktop View: Full detailed line header */}
+            <div className="hidden sm:flex items-center gap-3">
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-white text-base shadow-md cursor-pointer hover:scale-105 transition"
+                style={{ backgroundColor: selectedLine.color }}
+                onClick={fitRouteOnMap}
+                title="Clique para enquadrar a rota no mapa"
               >
-                Volta
+                {selectedLine.code}
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="font-bold text-sm sm:text-base text-white tracking-tight">
+                    Linha {selectedLine.code} - {selectedLine.name}
+                  </h2>
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-700/60 flex items-center gap-1">
+                    <Calendar className="w-3 h-3" />
+                    {selectedLine.operatingDays || 'Dias úteis'}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
+                  <span>Carro: <strong className="text-slate-200">{selectedLine.activePrefix || '001'}</strong></span>
+                  <span>•</span>
+                  <span className="text-emerald-400 font-semibold">{activePath.length} pontos traçados</span>
+                  <span>•</span>
+                  <span>Frequência: <strong className="text-slate-200">{selectedLine.frequencyMinutes} min</strong></span>
+                </p>
+              </div>
+            </div>
+
+            {/* Desktop Action Controls & Line Selector */}
+            <div className="hidden sm:flex items-center gap-2 flex-wrap justify-end">
+              {/* Button: "Abrir no Maps (Ida+Volta)" */}
+              <button
+                onClick={() => setShowExternalMapsModal(true)}
+                className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition"
+                title="Refazer este percurso externamente no Google Maps (Ida e Volta juntos)"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Maps (Ida+Volta)</span>
               </button>
+
+              {/* Button: "Consultar Itinerário" */}
+              <button
+                onClick={() => setShowItineraryPortalModal(true)}
+                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 shadow-md transition"
+                title="Consultar tabela de paradas (Ida e Volta)"
+              >
+                <Search className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Itinerário</span>
+              </button>
+
+              {/* Button: "Traçar Rota no Mapa" */}
+              <button
+                onClick={fitRouteOnMap}
+                className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition"
+                title="Enquadrar e traçar rota completa da linha no mapa"
+              >
+                <Route className="w-3.5 h-3.5" />
+                <span>Traçar no Mapa</span>
+              </button>
+
+              {/* Button: "Copiar Trajeto GPS" */}
+              <button
+                onClick={() => setShowGpsRecorderWidget(!showGpsRecorderWidget)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md transition ${
+                  isGpsRecording
+                    ? 'bg-purple-600 text-white animate-pulse'
+                    : 'bg-purple-950 hover:bg-purple-900 border border-purple-700/60 text-purple-200 hover:text-white'
+                }`}
+                title="Gravar trajeto percorrido pelo ônibus e copiar diretamente para a linha no mapa"
+              >
+                <Radio className="w-3.5 h-3.5 text-purple-400" />
+                <span>{isGpsRecording ? 'Gravando GPS...' : 'Copiar Trajeto GPS'}</span>
+              </button>
+
+              {/* Button: "Editar Rota" */}
+              <button
+                onClick={() => setShowEditLineModal(true)}
+                className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 hover:text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition"
+                title="Editar código, nome, itinerário e traçado desta linha"
+              >
+                <Edit3 className="w-3.5 h-3.5 text-sky-400" />
+                <span>Editar Rota</span>
+              </button>
+
+              {/* Button: "100% nas Ruas (OSRM)" */}
+              <button
+                onClick={handleSnapToStreets}
+                disabled={isSnappingStreets}
+                className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition"
+                title="Calibrar traçado 100% sobre as vias e ruas reais com OSRM"
+              >
+                <Milestone className="w-3.5 h-3.5" />
+                <span>{isSnappingStreets ? 'Calibrando...' : '100% nas Ruas'}</span>
+              </button>
+
+              {/* Direction toggle desktop */}
+              <div className="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center">
+                <button
+                  onClick={() => {
+                    setDirection('ida');
+                    setCurrentStopIndex(0);
+                    setCurrentManeuverIndex(0);
+                    setSimStepIndex(0);
+                  }}
+                  className={`px-3 py-1 text-xs font-semibold rounded-lg transition ${
+                    direction === 'ida'
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  Ida
+                </button>
+                <button
+                  onClick={() => {
+                    setDirection('volta');
+                    setCurrentStopIndex(0);
+                    setCurrentManeuverIndex(0);
+                    setSimStepIndex(0);
+                  }}
+                  className={`px-3 py-1 text-xs font-semibold rounded-lg transition ${
+                    direction === 'volta'
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  Volta
+                </button>
+              </div>
+
+              {/* Quick Line Selector */}
+              <select
+                value={selectedLine.id}
+                onChange={(e) => {
+                  onSelectLine(e.target.value);
+                }}
+                className="bg-slate-950 border border-slate-800 text-slate-200 text-xs font-bold rounded-xl px-2.5 py-1.5 focus:outline-hidden focus:border-emerald-500 max-w-[200px] truncate"
+                title="Selecionar Linha para Navegação"
+              >
+                {filteredLines.map((line) => (
+                  <option key={line.id} value={line.id}>
+                    {line.code} - {line.name}
+                  </option>
+                ))}
+              </select>
             </div>
-
-            {/* Toggle Clean Map Mode */}
-            <button
-              onClick={() => setIsCleanMapMode(!isCleanMapMode)}
-              className={`p-1.5 rounded-lg border transition ${
-                isCleanMapMode
-                  ? 'bg-emerald-600 border-emerald-500 text-white'
-                  : 'bg-slate-800 border-slate-700 text-slate-300'
-              }`}
-              title={isCleanMapMode ? 'Restaurar painéis' : 'Modo Mapa Limpo (esconder painéis)'}
-            >
-              {isCleanMapMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-            </button>
-
-            {/* Mobile Actions Drawer Trigger */}
-            <button
-              onClick={() => setShowMobileRouteMenu(true)}
-              className="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center gap-1 shadow-md"
-              title="Ações da Linha e Ferramentas"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Ações</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Desktop View: Full detailed line header */}
-        <div className="hidden sm:flex items-center gap-3">
-          <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-white text-base shadow-md cursor-pointer hover:scale-105 transition"
-            style={{ backgroundColor: selectedLine.color }}
-            onClick={fitRouteOnMap}
-            title="Clique para enquadrar a rota no mapa"
-          >
-            {selectedLine.code}
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="font-bold text-sm sm:text-base text-white tracking-tight">
-                Linha {selectedLine.code} - {selectedLine.name}
-              </h2>
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-700/60 flex items-center gap-1">
-                <Calendar className="w-3 h-3" />
-                {selectedLine.operatingDays || 'Dias úteis'}
-              </span>
-            </div>
-            <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
-              <span>Carro: <strong className="text-slate-200">{selectedLine.activePrefix || '02501'}</strong></span>
-              <span>•</span>
-              <span className="text-emerald-400 font-semibold">{activePath.length} pontos traçados</span>
-              <span>•</span>
-              <span>Frequência: <strong className="text-slate-200">{selectedLine.frequencyMinutes} min</strong></span>
-            </p>
-          </div>
-        </div>
-
-        {/* Desktop Action Controls & Line Selector */}
-        <div className="hidden sm:flex items-center gap-2">
-          {/* Button: "Consultar Itinerário" */}
-          <button
-            onClick={() => setShowItineraryPortalModal(true)}
-            className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition"
-            title="Abrir tela oficial de consulta de itinerário (viacaofortaleza.com.br)"
-          >
-            <Search className="w-3.5 h-3.5" />
-            <span>Consultar Itinerário</span>
-          </button>
-
-          {/* Button: "Traçar Rota no Mapa" */}
-          <button
-            onClick={fitRouteOnMap}
-            className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition"
-            title="Enquadrar e traçar rota completa da linha no mapa"
-          >
-            <Route className="w-3.5 h-3.5" />
-            <span>Traçar no Mapa</span>
-          </button>
-
-          {/* Button: "Copiar Trajeto GPS" */}
-          <button
-            onClick={() => setShowGpsRecorderWidget(!showGpsRecorderWidget)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md transition ${
-              isGpsRecording
-                ? 'bg-purple-600 text-white animate-pulse'
-                : 'bg-purple-950 hover:bg-purple-900 border border-purple-700/60 text-purple-200 hover:text-white'
-            }`}
-            title="Gravar trajeto percorrido pelo ônibus e copiar diretamente para a linha no mapa"
-          >
-            <Radio className="w-3.5 h-3.5 text-purple-400" />
-            <span>{isGpsRecording ? 'Gravando GPS...' : 'Copiar Trajeto GPS'}</span>
-          </button>
-
-          {/* Button: "Editar Rota" */}
-          <button
-            onClick={() => setShowEditLineModal(true)}
-            className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 hover:text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition"
-            title="Editar código, nome, itinerário e traçado desta linha"
-          >
-            <Edit3 className="w-3.5 h-3.5 text-sky-400" />
-            <span>Editar Rota</span>
-          </button>
-
-          {/* Button: "100% nas Ruas (OSRM)" */}
-          <button
-            onClick={handleSnapToStreets}
-            disabled={isSnappingStreets}
-            className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition"
-            title="Calibrar traçado 100% sobre as vias e ruas reais com OSRM"
-          >
-            <Milestone className="w-3.5 h-3.5" />
-            <span>{isSnappingStreets ? 'Calibrando...' : '100% nas Ruas'}</span>
-          </button>
-
-          {/* Direction toggle desktop */}
-          <div className="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center">
-            <button
-              onClick={() => {
-                setDirection('ida');
-                setCurrentStopIndex(0);
-                setCurrentManeuverIndex(0);
-                setSimStepIndex(0);
-              }}
-              className={`px-3 py-1 text-xs font-semibold rounded-lg transition ${
-                direction === 'ida'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              Ida
-            </button>
-            <button
-              onClick={() => {
-                setDirection('volta');
-                setCurrentStopIndex(0);
-                setCurrentManeuverIndex(0);
-                setSimStepIndex(0);
-              }}
-              className={`px-3 py-1 text-xs font-semibold rounded-lg transition ${
-                direction === 'volta'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              Volta
-            </button>
-          </div>
-
-          {/* Terminal Filter Selector */}
-          <select
-            value={selectedTerminalFilter}
-            onChange={(e) => setSelectedTerminalFilter(e.target.value)}
-            className="bg-slate-950 border border-slate-800 text-emerald-400 text-xs font-bold rounded-xl px-2.5 py-1.5 focus:outline-hidden focus:border-emerald-500 max-w-[150px] truncate"
-            title="Filtrar rotas por Terminal de Integração"
-          >
-            <option value="todos">📍 Todos Terminais ({allLines.length})</option>
-            {FORTALEZA_TERMINALS.map((t) => (
-              <option key={t.id} value={t.shortName}>
-                📍 {t.name}
-              </option>
-            ))}
-          </select>
-
-          {/* Quick Line Selector */}
-          <select
-            value={selectedLine.id}
-            onChange={(e) => {
-              onSelectLine(e.target.value);
-            }}
-            className="bg-slate-950 border border-slate-800 text-slate-200 text-xs font-bold rounded-xl px-2.5 py-1.5 focus:outline-hidden focus:border-emerald-500 max-w-[200px] truncate"
-            title="Selecionar Linha para Navegação"
-          >
-            {filteredLines.map((line) => (
-              <option key={line.id} value={line.id}>
-                {line.code} - {line.name}
-              </option>
-            ))}
-          </select>
-        </div>
+          </>
+        )}
       </div>
 
       {/* Main Cockpit Area: Map + Overlay HUD */}
       <div className="relative flex-1 w-full h-full overflow-hidden">
         {/* Leaflet Map Canvas */}
         <div ref={mapContainerRef} className="w-full h-full z-0" />
+
+        {/* Geolocation Warning Banner */}
+        {geoWarningBanner && (
+          <div className="absolute top-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-xl bg-rose-950/95 border border-rose-700 text-rose-200 font-bold text-xs shadow-2xl">
+            {geoWarningBanner}
+          </div>
+        )}
 
         {/* GPS Track Recorder & Copier Widget */}
         {showGpsRecorderWidget && (
@@ -1106,12 +1202,16 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
             onLineUpdated={() => {
               fitRouteOnMap();
             }}
+            onLineCreated={(newLine) => {
+              onSelectLine(newLine.id);
+              setTimeout(fitRouteOnMap, 200);
+            }}
             onClose={() => setShowGpsRecorderWidget(false)}
           />
         )}
 
         {/* Temporary banner when route is traced */}
-        {routeTracedBanner && (
+        {routeTracedBanner && selectedLine && (
           <div className="absolute top-16 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-2xl flex items-center gap-2 animate-in fade-in zoom-in-95 duration-200">
             <Check className="w-4 h-4" />
             <span>Rota da Linha {selectedLine.code} traçada e enquadrada no mapa!</span>
@@ -1122,7 +1222,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
         {streetSnapBanner && (
           <div className="absolute top-20 left-1/2 -translate-x-1/2 z-30 px-4 py-2.5 rounded-xl bg-amber-600 text-white font-bold text-xs shadow-2xl flex items-center gap-2 animate-in fade-in zoom-in-95 duration-200 border-2 border-white">
             <Milestone className="w-4 h-4" />
-            <span>🛣️ Rota traçada 100% sobre as vias e ruas de Fortaleza!</span>
+            <span>🛣️ Rota traçada 100% sobre as vias e ruas reais!</span>
           </div>
         )}
 
@@ -1256,9 +1356,9 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
                 <div className="flex flex-col items-center">
                   <div
                     className="w-8 h-8 rounded-full border-2 border-rose-600 bg-white text-slate-950 font-black text-xs flex items-center justify-center shadow-xs"
-                    title={`Limite de velocidade da via: ${selectedLine.speedLimit} km/h`}
+                    title={`Limite de velocidade da via: ${activeSpeedLimit} km/h`}
                   >
-                    {selectedLine.speedLimit}
+                    {activeSpeedLimit}
                   </div>
                   <span className="text-[9px] uppercase font-bold text-slate-400 mt-0.5">
                     Limite
@@ -1286,7 +1386,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
                 <span className="text-sm font-black tabular-nums">{currentSpeed}</span>
                 <span className="text-[9px] uppercase font-bold text-slate-400">km/h</span>
                 <span className="w-4 h-4 rounded-full border border-rose-600 bg-white text-slate-950 text-[9px] font-black flex items-center justify-center">
-                  {selectedLine.speedLimit}
+                  {activeSpeedLimit}
                 </span>
               </div>
             </div>
@@ -1539,8 +1639,8 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
           </div>
         )}
 
-        {/* MODAL: "Consultar Itinerário da Linha" (Exactly matching User Screenshot!) */}
-        {showItineraryPortalModal && (
+        {/* MODAL: "Consultar Itinerário da Linha" */}
+        {showItineraryPortalModal && lineBeingConsulted && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
             <div className="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-white text-slate-900 border border-slate-300 p-6 shadow-2xl flex flex-col animate-in fade-in zoom-in-95 duration-200 overflow-hidden font-sans">
               <div className="flex items-center justify-between pb-3 border-b border-slate-200">
@@ -1555,23 +1655,24 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
                 </button>
               </div>
 
-              {/* Consultation Input & Button matching the screenshot */}
+              {/* Consultation Input & Button */}
               <div className="py-4 border-b border-slate-200 space-y-3">
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                  {/* Terminal filter in modal */}
-                  <select
-                    value={selectedTerminalFilter}
-                    onChange={(e) => setSelectedTerminalFilter(e.target.value)}
-                    className="border border-slate-300 rounded-md px-3 py-2 text-sm text-emerald-700 font-semibold bg-emerald-50/50 focus:outline-hidden focus:border-emerald-600 sm:w-52"
-                    title="Filtrar por Terminal"
-                  >
-                    <option value="todos">📍 Todos Terminais ({allLines.length})</option>
-                    {FORTALEZA_TERMINALS.map((t) => (
-                      <option key={t.id} value={t.shortName}>
-                        📍 {t.name}
-                      </option>
-                    ))}
-                  </select>
+                  {allLines.length > 0 && (
+                    <select
+                      value={selectedTerminalFilter}
+                      onChange={(e) => setSelectedTerminalFilter(e.target.value)}
+                      className="border border-slate-300 rounded-md px-3 py-2 text-sm text-emerald-700 font-semibold bg-emerald-50/50 focus:outline-hidden focus:border-emerald-600 sm:w-52"
+                      title="Filtrar por Terminal"
+                    >
+                      <option value="todos">📍 Todos Terminais ({allLines.length})</option>
+                      {FORTALEZA_TERMINALS.map((t) => (
+                        <option key={t.id} value={t.shortName}>
+                          📍 {t.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
 
                   <div className="flex-1">
                     <select
@@ -1598,13 +1699,24 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
               </div>
 
               {/* Consultation Results Header */}
-              <div className="pt-4 pb-2">
+              <div className="pt-4 pb-2 flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-xl font-normal text-slate-900">
-                  Linha: {lineBeingConsulted.code}-{lineBeingConsulted.name}
+                  Linha: {lineBeingConsulted.code} - {lineBeingConsulted.name}
                 </h3>
+                <button
+                  onClick={() => {
+                    onSelectLine(lineBeingConsulted.id);
+                    setShowItineraryPortalModal(false);
+                    setShowExternalMapsModal(true);
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Abrir no Maps (Ida+Volta)</span>
+                </button>
               </div>
 
-              {/* Two columns: IDA and VOLTA (Exactly like screenshot!) */}
+              {/* Two columns: IDA and VOLTA */}
               <div className="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2 pb-4">
                 {/* Column 1: IDA */}
                 <div className="space-y-2">
@@ -1614,7 +1726,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
                     </h4>
                   </div>
                   <div className="divide-y divide-slate-100 text-sm">
-                    {lineBeingConsulted.stopsIda.map((stop, i) => (
+                    {lineBeingConsulted.stopsIda.map((stop) => (
                       <div key={stop.id} className="py-2 text-slate-800 flex items-center justify-between">
                         <span>{stop.name}</span>
                         {stop.isTerminal && (
@@ -1647,7 +1759,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
                     </h4>
                   </div>
                   <div className="divide-y divide-slate-100 text-sm">
-                    {lineBeingConsulted.stopsVolta.map((stop, i) => (
+                    {lineBeingConsulted.stopsVolta.map((stop) => (
                       <div key={stop.id} className="py-2 text-slate-800 flex items-center justify-between">
                         <span>{stop.name}</span>
                         {stop.isTerminal && (
@@ -1675,7 +1787,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
 
               {/* Modal footer */}
               <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
-                <span>Dados oficiais de itinerário da Viação Fortaleza</span>
+                <span>Transportes Urbano • Itinerário da Linha</span>
                 <button
                   onClick={() => setShowItineraryPortalModal(false)}
                   className="px-4 py-1.5 rounded-md bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold"
@@ -1689,10 +1801,46 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
 
         {/* HUD Bottom: Next Stop Guidance & Driver Action Card */}
         <div className="absolute bottom-2 sm:bottom-3 left-2 sm:left-3 right-2 sm:right-3 z-20 max-w-4xl mx-auto pointer-events-auto">
-          {/* Mobile Collapsed Bottom Strip (Default on mobile: only ~52px height!) */}
-          <div className="sm:hidden">
-            {!isMobileCockpitExpanded ? (
-              <div className="bg-slate-900/95 border border-slate-700/80 rounded-2xl p-2.5 shadow-2xl backdrop-blur-md flex items-center justify-between gap-2 animate-in fade-in slide-in-from-bottom-2 duration-150">
+          {!selectedLine ? (
+            <div className="bg-slate-900/95 border border-slate-700/80 rounded-2xl p-3 sm:p-4 shadow-2xl backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-purple-400 flex-shrink-0">
+                  <Radio className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-xs sm:text-sm font-bold text-white">
+                    Pronto para gravar novas linhas urbanas
+                  </h3>
+                  <p className="text-[11px] text-slate-400">
+                    Grave o trajeto real pelo GPS do veículo ou cadastre uma linha manualmente para começar a navegar.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <button
+                  onClick={() => setShowGpsRecorderWidget(true)}
+                  className="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md transition"
+                >
+                  <Radio className="w-3.5 h-3.5" />
+                  <span>Gravar Nova Linha (GPS)</span>
+                </button>
+                {onNavigateToAdmin && (
+                  <button
+                    onClick={onNavigateToAdmin}
+                    className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs flex items-center gap-1.5 transition"
+                  >
+                    <PlusCircle className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Cadastrar Manual</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* Mobile Collapsed Bottom Strip */}
+              <div className="sm:hidden">
+                {!isMobileCockpitExpanded ? (
+                  <div className="bg-slate-900/95 border border-slate-700/80 rounded-2xl p-2.5 shadow-2xl backdrop-blur-md flex items-center justify-between gap-2 animate-in fade-in slide-in-from-bottom-2 duration-150">
                 <div
                   className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer"
                   onClick={() => setIsMobileCockpitExpanded(true)}
@@ -1819,7 +1967,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
                     <div
                       className="h-full bg-emerald-500 rounded-full"
                       style={{
-                        width: `${(Math.min(currentStopIndex, activeStops.length) / activeStops.length) * 100}%`,
+                        width: `${activeStops.length > 0 ? (Math.min(currentStopIndex, activeStops.length) / activeStops.length) * 100 : 0}%`,
                       }}
                     />
                   </div>
@@ -1949,7 +2097,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
                 <div
                   className="h-full bg-emerald-500 rounded-full transition-all duration-300"
                   style={{
-                    width: `${(Math.min(currentStopIndex, activeStops.length) / activeStops.length) * 100}%`,
+                    width: `${activeStops.length > 0 ? (Math.min(currentStopIndex, activeStops.length) / activeStops.length) * 100 : 0}%`,
                   }}
                 />
               </div>
@@ -1994,11 +2142,13 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
               </button>
             </div>
           </div>
+            </>
+          )}
         </div>
       </div>
 
       {/* Incident Modal */}
-      {showIncidentModal && (
+      {showIncidentModal && selectedLine && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
           <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-5 shadow-2xl text-slate-100">
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
@@ -2073,7 +2223,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
       )}
 
       {/* Edit Line Modal */}
-      {showEditLineModal && (
+      {showEditLineModal && selectedLine && (
         <EditLineModal
           line={selectedLine}
           isOpen={showEditLineModal}
@@ -2085,7 +2235,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
       )}
 
       {/* Mobile Route Actions Modal */}
-      {showMobileRouteMenu && (
+      {showMobileRouteMenu && selectedLine && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-200">
           <div className="w-full sm:max-w-md bg-slate-900 border border-slate-700 rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl text-slate-100 flex flex-col gap-4 max-h-[85vh] overflow-y-auto">
             {/* Header */}
@@ -2114,21 +2264,25 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
 
             {/* Quick Switch Line with Terminal filter */}
             <div className="space-y-2">
-              <label className="block text-xs font-semibold text-slate-400">
-                Filtrar por Terminal de Integração:
-              </label>
-              <select
-                value={selectedTerminalFilter}
-                onChange={(e) => setSelectedTerminalFilter(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 text-emerald-400 text-xs font-bold rounded-xl p-2.5 focus:outline-hidden focus:border-emerald-500"
-              >
-                <option value="todos">📍 Todos Terminais ({allLines.length} rotas)</option>
-                {FORTALEZA_TERMINALS.map((t) => (
-                  <option key={t.id} value={t.shortName}>
-                    📍 {t.name}
-                  </option>
-                ))}
-              </select>
+              {allLines.length > 0 && (
+                <>
+                  <label className="block text-xs font-semibold text-slate-400">
+                    Filtrar por Terminal de Integração:
+                  </label>
+                  <select
+                    value={selectedTerminalFilter}
+                    onChange={(e) => setSelectedTerminalFilter(e.target.value)}
+                    className="w-full bg-slate-950 border border-slate-700 text-emerald-400 text-xs font-bold rounded-xl p-2.5 focus:outline-hidden focus:border-emerald-500"
+                  >
+                    <option value="todos">📍 Todos Terminais ({allLines.length} rotas)</option>
+                    {FORTALEZA_TERMINALS.map((t) => (
+                      <option key={t.id} value={t.shortName}>
+                        📍 {t.name}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              )}
 
               <label className="block text-xs font-semibold text-slate-400">
                 Trocar Linha Selecionada:
@@ -2151,6 +2305,20 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
 
             {/* Action Buttons List */}
             <div className="grid grid-cols-1 gap-2 pt-1">
+              <button
+                onClick={() => {
+                  setShowMobileRouteMenu(false);
+                  setShowExternalMapsModal(true);
+                }}
+                className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-between shadow-md active:scale-95 transition"
+              >
+                <span className="flex items-center gap-2">
+                  <ExternalLink className="w-4 h-4" />
+                  <span>Abrir no Maps (Ida + Volta)</span>
+                </span>
+                <span className="text-[10px] bg-emerald-700/60 px-2 py-0.5 rounded">Externo</span>
+              </button>
+
               <button
                 onClick={() => {
                   setShowMobileRouteMenu(false);
@@ -2251,6 +2419,15 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
             </button>
           </div>
         </div>
+      )}
+
+      {/* Open External Google Maps Modal (Ida + Volta) */}
+      {selectedLine && (
+        <OpenExternalMapsModal
+          line={selectedLine}
+          isOpen={showExternalMapsModal}
+          onClose={() => setShowExternalMapsModal(false)}
+        />
       )}
     </div>
   );

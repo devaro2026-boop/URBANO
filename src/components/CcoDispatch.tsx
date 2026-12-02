@@ -36,7 +36,7 @@ export const CcoDispatch: React.FC<CcoDispatchProps> = ({ lines, vehicles }) => 
       inc.id === incidentId ? { ...inc, status: newStatus } : inc
     );
     setIncidents(updated);
-    localStorage.setItem('vfc_incidents_v1', JSON.stringify(updated));
+    localStorage.setItem('tu_incidents_v1', JSON.stringify(updated));
   };
 
   const pendingCount = incidents.filter((i) => i.status === 'pendente').length;
@@ -52,7 +52,7 @@ export const CcoDispatch: React.FC<CcoDispatchProps> = ({ lines, vehicles }) => 
               CCO • Centro de Controle Operacional
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Viação Fortaleza • Monitoramento em tempo real de ocorrências e telemetria da frota
+              Transportes Urbano • Monitoramento em tempo real de ocorrências e telemetria da frota
             </p>
           </div>
 
@@ -92,7 +92,7 @@ export const CcoDispatch: React.FC<CcoDispatchProps> = ({ lines, vehicles }) => 
           <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800">
             <span className="text-xs font-semibold text-slate-400">Pontualidade Média</span>
             <p className="text-2xl font-black text-emerald-400 mt-1">96.4%</p>
-            <span className="text-[11px] text-emerald-300/80">Dentro da meta Etufor</span>
+            <span className="text-[11px] text-emerald-300/80">Dentro da meta operacional</span>
           </div>
         </div>
 
@@ -113,7 +113,7 @@ export const CcoDispatch: React.FC<CcoDispatchProps> = ({ lines, vehicles }) => 
               <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto mb-2" />
               <p className="font-semibold text-sm text-slate-200">Nenhuma ocorrência registrada no momento</p>
               <p className="text-xs text-slate-500 mt-1">
-                Todas as linhas operando normalmente na malha viária de Fortaleza.
+                Todas as linhas operando normalmente na malha viária urbana.
               </p>
             </div>
           ) : (

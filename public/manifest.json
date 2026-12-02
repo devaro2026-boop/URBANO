@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Viação Fortaleza Driver Assistant",
-  "short_name": "Viação Fort",
-  "description": "App de auxílio para motoristas da Viação Fortaleza com rotas, paradas e mapas GPS em tempo real.",
+  "name": "Transportes Urbano",
+  "short_name": "Transp. Urbano",
+  "description": "App de auxílio para motoristas de transporte urbano com rotas, paradas e mapas GPS em tempo real.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

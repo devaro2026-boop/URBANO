@@ -65,9 +65,9 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
         <div className="hidden sm:block">
           <div className="flex items-center gap-1.5">
-            <span className="font-black text-sm text-white tracking-tight">VIAÇÃO FORTALEZA</span>
+            <span className="font-black text-sm text-white tracking-tight">TRANSPORTES URBANO</span>
             <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-sm bg-emerald-950 text-emerald-400 border border-emerald-700/60 uppercase">
-              Urbano
+              GPS
             </span>
           </div>
           <p className="text-[11px] text-slate-400 leading-none">Auxiliar de Bordo & Rotas GPS</p>

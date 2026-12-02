@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import { RecordedGpsTrack, BusLine, BusStop } from '../types/bus';
 import { RoutingService } from '../services/routingService';
 import { StorageService } from '../services/storage';
-import { X, PlusCircle, Radio, Sparkles, Navigation } from 'lucide-react';
+import { X, PlusCircle, Radio, Sparkles, Navigation, AlertCircle } from 'lucide-react';
 
 interface CreateLineFromGpsModalProps {
   track: RecordedGpsTrack;
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: (message: string) => void;
+  onSuccess: (message: string, newLine?: BusLine) => void;
 }
 
 export const CreateLineFromGpsModal: React.FC<CreateLineFromGpsModalProps> = ({
@@ -17,23 +17,25 @@ export const CreateLineFromGpsModal: React.FC<CreateLineFromGpsModalProps> = ({
   onClose,
   onSuccess,
 }) => {
-  if (!isOpen) return null;
-
   const [code, setCode] = useState('0' + Math.floor(10 + Math.random() * 89));
   const [name, setName] = useState(track.name || 'Nova Rota GPS');
-  const [origin, setOrigin] = useState('Terminal de Origem');
-  const [destination, setDestination] = useState('Terminal de Destino');
+  const [origin, setOrigin] = useState('Ponto Inicial');
+  const [destination, setDestination] = useState('Ponto Final');
   const [direction, setDirection] = useState<'ida' | 'volta'>('ida');
+  const [mirrorReturn, setMirrorReturn] = useState(true);
   const [snapToStreets, setSnapToStreets] = useState(true);
-  const [importMarkedStops, setImportMarkedStops] = useState(true);
+  const [importMarkedStops] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  if (!isOpen) return null;
 
   const handleCreate = async () => {
     if (!code.trim() || !name.trim()) {
-      alert('Informe o código e o nome da nova linha.');
+      setErrorMsg('Informe o código e o nome da nova linha.');
       return;
     }
-
+    setErrorMsg(null);
     setIsCreating(true);
     try {
       let finalCoords = [...track.points];
@@ -77,7 +79,7 @@ export const CreateLineFromGpsModal: React.FC<CreateLineFromGpsModalProps> = ({
         stops = [
           {
             id: 'stop-start-' + Date.now(),
-            name: origin,
+            name: origin.trim() || 'Ponto Inicial',
             lat: finalCoords[0][0],
             lng: finalCoords[0][1],
             order: 1,
@@ -86,7 +88,7 @@ export const CreateLineFromGpsModal: React.FC<CreateLineFromGpsModalProps> = ({
           },
           {
             id: 'stop-end-' + Date.now(),
-            name: destination,
+            name: destination.trim() || 'Ponto Final',
             lat: finalCoords[finalCoords.length - 1][0],
             lng: finalCoords[finalCoords.length - 1][1],
             order: 2,
@@ -96,29 +98,44 @@ export const CreateLineFromGpsModal: React.FC<CreateLineFromGpsModalProps> = ({
         ];
       }
 
+      const mirroredCoords = [...finalCoords].reverse();
+      const mirroredStops: BusStop[] = [...stops].reverse().map((s, idx) => ({
+        ...s,
+        id: 'stop-gps-rev-' + Date.now() + '-' + idx,
+        order: idx + 1,
+      }));
+
       const newLine: BusLine = {
         id: 'line-' + Date.now(),
         code: code.trim(),
         name: name.trim(),
-        origin: origin.trim(),
-        destination: destination.trim(),
-        routePathIda: direction === 'ida' ? finalCoords : [finalCoords[0]],
-        routePathVolta: direction === 'volta' ? finalCoords : [finalCoords[0]],
-        stopsIda: direction === 'ida' ? stops : [],
-        stopsVolta: direction === 'volta' ? stops : [],
-        estimatedDurationMinutes: Math.max(15, Math.round(track.durationSeconds / 60)),
-        frequencyMinutes: 10,
-        fleetCount: 4,
+        origin: origin.trim() || 'Ponto Inicial',
+        destination: destination.trim() || 'Ponto Final',
+        category: 'Troncal',
+        color: '#10b981',
+        speedLimit: 50,
+        frequencyMinutes: 12,
+        operatingDays: 'Dias úteis',
+        activePrefix: '001',
+        streetListIda: [],
+        streetListVolta: [],
+        maneuversIda: [],
+        maneuversVolta: [],
+        routePathIda: direction === 'ida' ? finalCoords : mirrorReturn ? mirroredCoords : [finalCoords[0]],
+        routePathVolta: direction === 'volta' ? finalCoords : mirrorReturn ? mirroredCoords : [finalCoords[finalCoords.length - 1]],
+        stopsIda: direction === 'ida' ? stops : mirrorReturn ? mirroredStops : [],
+        stopsVolta: direction === 'volta' ? stops : mirrorReturn ? mirroredStops : [],
+        departures: [],
       };
 
       const existingLines = StorageService.getLines();
       StorageService.saveLines([...existingLines, newLine]);
 
-      onSuccess(`Nova linha ${newLine.code} - ${newLine.name} criada com sucesso a partir do trajeto GPS!`);
+      onSuccess(`Nova linha ${newLine.code} - ${newLine.name} criada com sucesso a partir do trajeto GPS!`, newLine);
       onClose();
     } catch (err) {
       console.error(err);
-      alert('Erro ao criar nova linha a partir do trajeto GPS.');
+      setErrorMsg('Erro ao criar nova linha a partir do trajeto GPS.');
     } finally {
       setIsCreating(false);
     }
@@ -126,7 +143,7 @@ export const CreateLineFromGpsModal: React.FC<CreateLineFromGpsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-700 w-full max-w-md rounded-2xl shadow-2xl p-5 space-y-4 animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-slate-900 border border-slate-700 w-full max-w-md rounded-2xl shadow-2xl p-5 space-y-4 animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-purple-600 flex items-center justify-center text-white">
@@ -147,6 +164,13 @@ export const CreateLineFromGpsModal: React.FC<CreateLineFromGpsModalProps> = ({
           </button>
         </div>
 
+        {errorMsg && (
+          <div className="p-2.5 rounded-xl bg-rose-950/80 border border-rose-700 text-rose-200 text-xs font-semibold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
         <div className="space-y-3">
           <div className="grid grid-cols-3 gap-2">
             <div>
@@ -165,7 +189,7 @@ export const CreateLineFromGpsModal: React.FC<CreateLineFromGpsModalProps> = ({
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Ex: Parangaba / Centro"
+                placeholder="Ex: Bairro / Centro"
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-bold"
               />
             </div>
@@ -237,7 +261,24 @@ export const CreateLineFromGpsModal: React.FC<CreateLineFromGpsModalProps> = ({
                   Calibrar percurso sobre as ruas reais com OSRM
                 </span>
                 <span className="text-[10px] text-slate-400 block">
-                  Ajusta os pontos do GPS exatamente ao asfalto das ruas de Fortaleza.
+                  Ajusta os pontos do GPS exatamente ao asfalto das ruas percorridas.
+                </span>
+              </div>
+            </label>
+
+            <label className="flex items-start gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={mirrorReturn}
+                onChange={(e) => setMirrorReturn(e.target.checked)}
+                className="rounded-sm bg-slate-950 border-slate-700 text-emerald-600 focus:ring-0 mt-0.5"
+              />
+              <div>
+                <span className="font-semibold text-slate-200">
+                  Gerar retorno automático ({direction === 'ida' ? 'Volta' : 'Ida'}) espelhado
+                </span>
+                <span className="text-[10px] text-slate-400 block">
+                  Permite abrir Ida + Volta juntos no Maps imediatamente (pode editar depois).
                 </span>
               </div>
             </label>

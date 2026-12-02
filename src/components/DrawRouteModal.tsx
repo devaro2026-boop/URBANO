@@ -33,13 +33,14 @@ export const DrawRouteModal: React.FC<DrawRouteModalProps> = ({
   const [mode, setMode] = useState<'click' | 'freehand'>('click');
   const [isDrawing, setIsDrawing] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Initialize Leaflet Map
   useEffect(() => {
     if (!mapContainerRef.current) return;
 
     if (!mapInstanceRef.current) {
-      const initialCenter = path.length > 0 ? path[0] : [-3.7319, -38.5267]; // Fortaleza center
+      const initialCenter: [number, number] = path.length > 0 ? path[0] : [-3.7319, -38.5267]; // Fortaleza center
       const map = L.map(mapContainerRef.current, {
         center: initialCenter,
         zoom: 13,
@@ -193,8 +194,9 @@ export const DrawRouteModal: React.FC<DrawRouteModalProps> = ({
   };
 
   const handleSaveClick = () => {
+    setErrorMsg(null);
     if (path.length < 2) {
-      alert('O traçado precisa ter pelo menos 2 pontos.');
+      setErrorMsg('O traçado precisa ter pelo menos 2 pontos no mapa.');
       return;
     }
     onSave(path);
@@ -301,6 +303,12 @@ export const DrawRouteModal: React.FC<DrawRouteModalProps> = ({
               : 'Clique e arraste com o botão esquerdo para desenhar livremente. Use o botão direito do mouse (pressionar e arrastar) para mover o mapa.'}
           </span>
         </div>
+
+        {errorMsg && (
+          <div className="px-4 py-2 bg-rose-950 text-rose-200 text-xs font-semibold flex items-center gap-2 border-b border-rose-800">
+            <span>{errorMsg}</span>
+          </div>
+        )}
 
         {successMsg && (
           <div className="px-4 py-2 bg-emerald-950 text-emerald-200 text-xs font-semibold flex items-center gap-2">

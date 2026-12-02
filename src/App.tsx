@@ -15,7 +15,7 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 export default function App() {
   const [lines, setLines] = useState<BusLine[]>(() => StorageService.getLines());
   const [vehicles, setVehicles] = useState<BusVehicle[]>(() => StorageService.getVehicles());
-  const [selectedLineId, setSelectedLineId] = useState<string>(() => lines[0]?.id || 'line-004');
+  const [selectedLineId, setSelectedLineId] = useState<string>(() => lines[0]?.id || '');
   const [currentTab, setCurrentTab] = useState<'driver' | 'admin' | 'cco'>('driver');
   const [settings, setSettings] = useState<DriverSettings>(() => StorageService.getSettings());
 
@@ -24,7 +24,12 @@ export default function App() {
     StorageService.initTursoSync();
 
     const handleLinesUpdated = () => {
-      setLines(StorageService.getLines());
+      const updated = StorageService.getLines();
+      setLines(updated);
+      setSelectedLineId((prevId) => {
+        if (updated.some((l) => l.id === prevId)) return prevId;
+        return updated[0]?.id || '';
+      });
     };
     const handleVehiclesUpdated = () => {
       setVehicles(StorageService.getVehicles());
@@ -49,7 +54,7 @@ export default function App() {
     StorageService.saveSettings(newSettings);
   };
 
-  const selectedLine = lines.find((l) => l.id === selectedLineId) || lines[0];
+  const selectedLine = lines.find((l) => l.id === selectedLineId) || lines[0] || null;
 
   return (
     <div className="flex flex-col min-h-screen w-full bg-slate-950 font-sans text-slate-100 antialiased selection:bg-emerald-600 selection:text-white">
@@ -63,13 +68,14 @@ export default function App() {
 
       {/* Main View Area */}
       <main className="flex-1 flex flex-col relative w-full h-[calc(100vh-64px)] overflow-hidden">
-        {currentTab === 'driver' && selectedLine && (
+        {currentTab === 'driver' && (
           <DriverNavigation
             selectedLine={selectedLine}
             onSelectLine={setSelectedLineId}
             allLines={lines}
             settings={settings}
             onUpdateSettings={handleUpdateSettings}
+            onNavigateToAdmin={() => setCurrentTab('admin')}
           />
         )}
 

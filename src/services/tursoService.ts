@@ -162,8 +162,13 @@ export const TursoService = {
     const now = Date.now();
 
     // 1. Sincroniza app_kv para rápida consulta
-    await this.set('vfc_bus_lines_v4', lines);
-    await this.set('vfc_bus_vehicles_v2', vehicles);
+    await this.set('tu_bus_lines_v1', lines);
+    await this.set('tu_bus_vehicles_v1', vehicles);
+
+    if (lines.length === 0) {
+      await client.execute('DELETE FROM stops');
+      await client.execute('DELETE FROM routes');
+    }
 
     // 2. Sincroniza Terminais nas tabelas SQL
     for (const term of terminals) {

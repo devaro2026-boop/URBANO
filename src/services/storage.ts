@@ -1,14 +1,13 @@
 import { BusLine, BusVehicle, IncidentReport, ActiveTrip, RecordedGpsTrack } from '../types/bus';
-import { INITIAL_BUS_LINES, INITIAL_VEHICLES } from '../data/mockFortalezaLines';
 import { FORTALEZA_TERMINALS } from '../data/fortalezaTerminals';
 import { TursoService } from './tursoService';
 
 const STORAGE_KEYS = {
-  LINES: 'vfc_bus_lines_v4',
-  VEHICLES: 'vfc_bus_vehicles_v2',
-  INCIDENTS: 'vfc_incidents_v1',
-  ACTIVE_TRIP: 'vfc_active_trip_v1',
-  SETTINGS: 'vfc_settings_v1',
+  LINES: 'tu_bus_lines_v1',
+  VEHICLES: 'tu_bus_vehicles_v1',
+  INCIDENTS: 'tu_incidents_v1',
+  ACTIVE_TRIP: 'tu_active_trip_v1',
+  SETTINGS: 'tu_settings_v1',
   RECORDED_TRACKS: 'vfc_gps_tracks_v1',
 };
 
@@ -29,7 +28,7 @@ const DEFAULT_SETTINGS: DriverSettings = {
   highContrastNight: false,
   autoAdvanceStops: true,
   geofenceRadiusMeters: 55,
-  driverName: 'Francisco Chagas (Mat. 4812)',
+  driverName: 'Motorista Operador',
 };
 
 export const StorageService = {
@@ -39,16 +38,17 @@ export const StorageService = {
       if (!isOnline) return;
 
       const remoteLines = await TursoService.get(STORAGE_KEYS.LINES);
-      if (remoteLines && Array.isArray(remoteLines) && remoteLines.length >= INITIAL_BUS_LINES.length) {
+      const localLines = this.getLines();
+      if (remoteLines && Array.isArray(remoteLines) && remoteLines.length > 0 && localLines.length === 0) {
         localStorage.setItem(STORAGE_KEYS.LINES, JSON.stringify(remoteLines));
         window.dispatchEvent(new CustomEvent('vfc_lines_updated'));
-      } else {
-        const localLines = this.getLines();
+      } else if (localLines.length > 0) {
         await TursoService.syncRelationalData(localLines, this.getVehicles(), FORTALEZA_TERMINALS);
       }
 
       const remoteVehicles = await TursoService.get(STORAGE_KEYS.VEHICLES);
-      if (remoteVehicles && Array.isArray(remoteVehicles) && remoteVehicles.length >= INITIAL_VEHICLES.length) {
+      const localVehicles = this.getVehicles();
+      if (remoteVehicles && Array.isArray(remoteVehicles) && remoteVehicles.length > 0 && localVehicles.length === 0) {
         localStorage.setItem(STORAGE_KEYS.VEHICLES, JSON.stringify(remoteVehicles));
         window.dispatchEvent(new CustomEvent('vfc_vehicles_updated'));
       }
@@ -59,73 +59,25 @@ export const StorageService = {
 
   getLines(): BusLine[] {
     try {
+      // Remove legacy Viação Fortaleza storage key if present
+      if (localStorage.getItem('vfc_bus_lines_v4')) {
+        localStorage.removeItem('vfc_bus_lines_v4');
+      }
+
       const raw = localStorage.getItem(STORAGE_KEYS.LINES);
       if (!raw) {
-        this.saveLines(INITIAL_BUS_LINES);
-        return INITIAL_BUS_LINES;
+        return [];
       }
-      const parsed: BusLine[] = JSON.parse(raw);
-      let needsMigration = false;
-      const initialMap = new Map(INITIAL_BUS_LINES.map((l) => [l.id, l]));
-
-      // 1. Check path validity & update line-040 to official Moovit route
-      const migrated = parsed.map((line) => {
-        const initial = initialMap.get(line.id);
-        if (line.id === 'line-040' && initial) {
-          needsMigration = true;
-          return initial;
-        }
-        if (initial && (!line.routePathIda || line.routePathIda.length < 10)) {
-          needsMigration = true;
-          return {
-            ...line,
-            routePathIda: initial.routePathIda,
-            routePathVolta: initial.routePathVolta,
-          };
-        }
-        return line;
-      });
-
-      // 2. Auto-merge missing terminal lines
-      const existingIds = new Set(migrated.map((l) => l.id));
-      const missingLines = INITIAL_BUS_LINES.filter((l) => !existingIds.has(l.id));
-      if (missingLines.length > 0) {
-        needsMigration = true;
-        migrated.push(...missingLines);
-      }
-
-      if (needsMigration) {
-        this.saveLines(migrated);
-        return migrated;
-      }
-      return migrated;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
-      return INITIAL_BUS_LINES;
+      return [];
     }
-  },
-
-  forceUpdateWithStreetPaths(): BusLine[] {
-    const initialMap = new Map(INITIAL_BUS_LINES.map((l) => [l.id, l]));
-    const current = this.getLines();
-    const updated = current.map((l) => {
-      const init = initialMap.get(l.id);
-      if (init) {
-        return {
-          ...l,
-          routePathIda: init.routePathIda,
-          routePathVolta: init.routePathVolta,
-        };
-      }
-      return l;
-    });
-    this.saveLines(updated);
-    return updated;
   },
 
   saveLines(lines: BusLine[]): void {
     localStorage.setItem(STORAGE_KEYS.LINES, JSON.stringify(lines));
     window.dispatchEvent(new CustomEvent('vfc_lines_updated'));
-    // Economical background sync to Turso
     TursoService.set(STORAGE_KEYS.LINES, lines).catch(() => {});
   },
 
@@ -151,19 +103,12 @@ export const StorageService = {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.VEHICLES);
       if (!raw) {
-        this.saveVehicles(INITIAL_VEHICLES);
-        return INITIAL_VEHICLES;
+        return [];
       }
-      const parsed: BusVehicle[] = JSON.parse(raw);
-      const existingIds = new Set(parsed.map((v) => v.id));
-      const missingVehicles = INITIAL_VEHICLES.filter((v) => !existingIds.has(v.id));
-      if (missingVehicles.length > 0) {
-        parsed.push(...missingVehicles);
-        this.saveVehicles(parsed);
-      }
-      return parsed;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
-      return INITIAL_VEHICLES;
+      return [];
     }
   },
 
@@ -255,7 +200,7 @@ export const StorageService = {
     const data = {
       version: '1.0',
       exportedAt: new Date().toISOString(),
-      company: 'Viação Fortaleza',
+      company: 'Transportes Urbano',
       lines: this.getLines(),
       vehicles: this.getVehicles(),
       incidents: this.getIncidents(),
@@ -289,11 +234,12 @@ export const StorageService = {
   },
 
   resetToDefaults(): void {
-    this.saveLines(INITIAL_BUS_LINES);
-    this.saveVehicles(INITIAL_VEHICLES);
+    this.saveLines([]);
+    this.saveVehicles([]);
     localStorage.removeItem(STORAGE_KEYS.INCIDENTS);
     localStorage.removeItem(STORAGE_KEYS.ACTIVE_TRIP);
     localStorage.removeItem(STORAGE_KEYS.RECORDED_TRACKS);
+    window.dispatchEvent(new CustomEvent('vfc_recorded_tracks_updated'));
   },
 
   async forceSyncToTurso(): Promise<{ success: boolean; count: number; message: string }> {
@@ -303,7 +249,6 @@ export const StorageService = {
       const incidents = this.getIncidents();
       const settings = this.getSettings();
 
-      // Sincroniza tabelas relacionais SQL (routes, terminals, stops, vehicles) e cache app_kv
       const syncResult = await TursoService.syncRelationalData(lines, vehicles, FORTALEZA_TERMINALS);
       await TursoService.set(STORAGE_KEYS.INCIDENTS, incidents);
       await TursoService.set(STORAGE_KEYS.SETTINGS, settings);
@@ -311,7 +256,7 @@ export const StorageService = {
       return {
         success: true,
         count: syncResult.routesCount,
-        message: `Sucesso! ${syncResult.routesCount} rotas, ${FORTALEZA_TERMINALS.length} terminais e ${syncResult.vehiclesCount} veículos cadastrados e gravados no Turso SQLite.`,
+        message: `Sucesso! ${syncResult.routesCount} rotas e ${syncResult.vehiclesCount} veículos sincronizados no Turso SQLite.`,
       };
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : String(e);

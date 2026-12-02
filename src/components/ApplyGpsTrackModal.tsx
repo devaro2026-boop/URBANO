@@ -26,8 +26,10 @@ export const ApplyGpsTrackModal: React.FC<ApplyGpsTrackModalProps> = ({
   const [snapToStreets, setSnapToStreets] = useState(true);
   const [importMarkedStops, setImportMarkedStops] = useState(true);
   const [isApplying, setIsApplying] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleApply = async () => {
+    setErrorMsg(null);
     setIsApplying(true);
     try {
       const line = lines.find((l) => l.id === selectedLineId);
@@ -93,7 +95,7 @@ export const ApplyGpsTrackModal: React.FC<ApplyGpsTrackModalProps> = ({
       onClose();
     } catch (err) {
       console.error(err);
-      alert('Erro ao aplicar trajeto GPS na linha.');
+      setErrorMsg('Erro ao aplicar trajeto GPS na linha.');
     } finally {
       setIsApplying(false);
     }
@@ -209,6 +211,12 @@ export const ApplyGpsTrackModal: React.FC<ApplyGpsTrackModalProps> = ({
             )}
           </div>
         </div>
+
+        {errorMsg && (
+          <div className="p-2.5 rounded-xl bg-rose-950/80 border border-rose-700 text-rose-200 text-xs font-semibold">
+            {errorMsg}
+          </div>
+        )}
 
         <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
           <button

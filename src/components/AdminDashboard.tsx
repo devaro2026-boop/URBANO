@@ -22,6 +22,7 @@ import {
   ArrowUp,
   ArrowDown,
   Copy,
+  ExternalLink,
 } from 'lucide-react';
 import { BusLine, BusStop, DepartureTime, BusVehicle, RecordedGpsTrack } from '../types/bus';
 import { StorageService } from '../services/storage';
@@ -30,6 +31,7 @@ import { EditLineModal } from './EditLineModal';
 import { EditStopModal } from './EditStopModal';
 import { ApplyGpsTrackModal } from './ApplyGpsTrackModal';
 import { CreateLineFromGpsModal } from './CreateLineFromGpsModal';
+import { OpenExternalMapsModal } from './OpenExternalMapsModal';
 import { FORTALEZA_TERMINALS } from '../data/fortalezaTerminals';
 
 interface AdminDashboardProps {
@@ -63,10 +65,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Create new line from GPS track modal state
   const [creatingLineFromTrack, setCreatingLineFromTrack] = useState<RecordedGpsTrack | null>(null);
 
+  // External Google Maps modal state
+  const [externalMapsLine, setExternalMapsLine] = useState<BusLine | null>(null);
+
+  // Inline confirmation states (replacing window.confirm)
+  const [confirmDeleteLineId, setConfirmDeleteLineId] = useState<string | null>(null);
+  const [confirmResetBlank, setConfirmResetBlank] = useState<boolean>(false);
+  const [confirmClearTracks, setConfirmClearTracks] = useState<boolean>(false);
+  const [confirmDeleteTrackId, setConfirmDeleteTrackId] = useState<string | null>(null);
+
   // Recorded GPS tracks list
   const [recordedTracks, setRecordedTracks] = useState<RecordedGpsTrack[]>(() =>
     StorageService.getRecordedTracks()
   );
+
+  // Sync selectedLineId when lines array changes
+  useEffect(() => {
+    if (lines.length === 0) {
+      if (selectedLineId !== '') setSelectedLineId('');
+    } else if (!lines.some((l) => l.id === selectedLineId)) {
+      setSelectedLineId(lines[0].id);
+    }
+  }, [lines, selectedLineId]);
 
   // Listen to recorded tracks updates
   useEffect(() => {
@@ -259,24 +279,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     showFeedback(`Linha ${created.code} cadastrada com sucesso!`);
   };
 
-  // Handle Delete Line
+  // Handle Delete Line (allows deleting all lines down to 0)
   const handleDeleteLine = (lineId: string) => {
     const lineToDelete = lines.find((l) => l.id === lineId);
-    if (lines.length <= 1) {
-      showFeedback('É necessário manter pelo menos uma linha cadastrada.', true);
-      return;
-    }
-    if (
-      !window.confirm(
-        `Tem certeza que deseja excluir a rota "${lineToDelete?.code} - ${lineToDelete?.name}"? Esta ação não pode ser desfeita.`
-      )
-    ) {
-      return;
-    }
     const updated = lines.filter((l) => l.id !== lineId);
     onLinesChange(updated);
     StorageService.saveLines(updated);
     setSelectedLineId(updated[0]?.id || '');
+    setConfirmDeleteLineId(null);
     showFeedback(`Linha ${lineToDelete?.code || ''} excluída do sistema com sucesso.`);
   };
 
@@ -458,7 +468,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `viacao_fortaleza_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `transportes_urbano_backup_${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(url);
     showFeedback('Backup JSON exportado com sucesso!');
@@ -484,14 +494,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     reader.readAsText(file);
   };
 
-  // Reset to default lines
-  const handleResetDefaults = () => {
-    if (window.confirm('Tem certeza que deseja restaurar as linhas e veículos padrão da Viação Fortaleza?')) {
-      StorageService.resetToDefaults();
-      onLinesChange(StorageService.getLines());
-      onVehiclesChange(StorageService.getVehicles());
-      showFeedback('Dados restaurados para o padrão de fábrica.');
-    }
+  // Clear all lines & vehicles (leave app blank for recording new lines)
+  const handleResetBlank = () => {
+    StorageService.resetToDefaults();
+    onLinesChange(StorageService.getLines());
+    onVehiclesChange(StorageService.getVehicles());
+    setSelectedLineId('');
+    setConfirmResetBlank(false);
+    showFeedback('Todas as linhas e veículos foram removidos. Sistema pronto para novas gravações.');
   };
 
   return (
@@ -505,24 +515,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               Painel de Gestão Operacional & Itinerários
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Viação Fortaleza • Cadastro manual de linhas, paradas, tabelas horárias e frota
+              Transportes Urbano • Cadastro manual de linhas, paradas, tabelas horárias e frota
             </p>
           </div>
 
           {/* Line Switcher */}
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-400 font-semibold">Linha ativa:</span>
-            <select
-              value={selectedLineId}
-              onChange={(e) => setSelectedLineId(e.target.value)}
-              className="bg-slate-900 border border-slate-700 text-white text-xs font-semibold rounded-xl px-3 py-2"
-            >
-              {lines.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.code} - {l.name}
-                </option>
-              ))}
-            </select>
+            {lines.length === 0 ? (
+              <span className="bg-slate-900 border border-slate-800 text-slate-400 text-xs font-semibold rounded-xl px-3 py-2">
+                Nenhuma linha cadastrada
+              </span>
+            ) : (
+              <select
+                value={selectedLineId}
+                onChange={(e) => setSelectedLineId(e.target.value)}
+                className="bg-slate-900 border border-slate-700 text-white text-xs font-semibold rounded-xl px-3 py-2"
+              >
+                {lines.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.code} - {l.name}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
         </div>
 
@@ -740,126 +756,178 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </form>
             )}
 
-            {/* Terminal Filter Pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-              <button
-                type="button"
-                onClick={() => setTerminalFilter('todos')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${
-                  terminalFilter === 'todos'
-                    ? 'bg-emerald-600 text-white shadow-sm ring-1 ring-emerald-400'
-                    : 'bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700'
-                }`}
-              >
-                Todos ({lines.length})
-              </button>
-              {FORTALEZA_TERMINALS.map((t) => {
-                const count = lines.filter(
-                  (l) =>
-                    l.origin.toLowerCase().includes(t.shortName.toLowerCase()) ||
-                    l.destination.toLowerCase().includes(t.shortName.toLowerCase())
-                ).length;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setTerminalFilter(t.shortName)}
-                    className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 ${
-                      terminalFilter === t.shortName
-                        ? 'bg-emerald-600 text-white shadow-sm ring-1 ring-emerald-400'
-                        : 'bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700'
-                    }`}
-                  >
-                    <span>📍 {t.name}</span>
-                    <span className="text-[10px] px-1 py-0.2 rounded-md bg-slate-900/60 font-semibold">{count}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Lines List Table */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {filteredAdminLines.map((line) => (
-                <div
-                  key={line.id}
-                  className={`p-4 rounded-2xl border transition flex items-start justify-between gap-3 ${
-                    line.id === selectedLineId
-                      ? 'bg-slate-900/90 border-emerald-500/60 shadow-lg'
-                      : 'bg-slate-900/40 border-slate-800/80 hover:border-slate-700'
+            {/* Terminal Filter Pills (only shown when lines exist) */}
+            {lines.length > 0 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+                <button
+                  type="button"
+                  onClick={() => setTerminalFilter('todos')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+                    terminalFilter === 'todos'
+                      ? 'bg-emerald-600 text-white shadow-sm ring-1 ring-emerald-400'
+                      : 'bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700'
                   }`}
                 >
-                  <div className="flex items-start gap-3">
-                    <div
-                      className="w-12 h-12 rounded-xl flex items-center justify-center font-black text-white text-lg shadow-sm"
-                      style={{ backgroundColor: line.color }}
+                  Todos ({lines.length})
+                </button>
+                {FORTALEZA_TERMINALS.map((t) => {
+                  const count = lines.filter(
+                    (l) =>
+                      l.origin.toLowerCase().includes(t.shortName.toLowerCase()) ||
+                      l.destination.toLowerCase().includes(t.shortName.toLowerCase())
+                  ).length;
+                  if (count === 0) return null;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setTerminalFilter(t.shortName)}
+                      className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 ${
+                        terminalFilter === t.shortName
+                          ? 'bg-emerald-600 text-white shadow-sm ring-1 ring-emerald-400'
+                          : 'bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700'
+                      }`}
                     >
-                      {line.code}
+                      <span>📍 {t.name}</span>
+                      <span className="text-[10px] px-1 py-0.2 rounded-md bg-slate-900/60 font-semibold">{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Empty State when 0 lines */}
+            {lines.length === 0 ? (
+              <div className="p-8 rounded-2xl bg-slate-900/50 border border-dashed border-slate-700 text-center space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-950/80 border border-emerald-800/80 flex items-center justify-center text-emerald-400 mx-auto">
+                  <Bus className="w-6 h-6" />
+                </div>
+                <h3 className="text-sm font-bold text-white">Nenhuma linha salva no sistema</h3>
+                <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
+                  O aplicativo está em branco pronto para você gravar novas rotas via GPS na aba{' '}
+                  <strong className="text-emerald-400">Navegação Motorista</strong> ou cadastrar linhas manualmente clicando em{' '}
+                  <strong className="text-white">Nova Linha</strong> acima.
+                </p>
+              </div>
+            ) : (
+              /* Lines List Table */
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {filteredAdminLines.map((line) => (
+                  <div
+                    key={line.id}
+                    className={`p-4 rounded-2xl border transition flex items-start justify-between gap-3 ${
+                      line.id === selectedLineId
+                        ? 'bg-slate-900/90 border-emerald-500/60 shadow-lg'
+                        : 'bg-slate-900/40 border-slate-800/80 hover:border-slate-700'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div
+                        className="w-12 h-12 rounded-xl flex items-center justify-center font-black text-white text-lg shadow-sm flex-shrink-0"
+                        style={{ backgroundColor: line.color }}
+                      >
+                        {line.code}
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-sm text-white">{line.name}</h3>
+                        <p className="text-xs text-slate-400 mt-0.5">
+                          {line.origin} ➔ {line.destination}
+                        </p>
+                        <div className="flex items-center gap-2 mt-2 text-[11px] text-slate-400 flex-wrap">
+                          <span className="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800">
+                            {line.stopsIda.length} paradas (Ida)
+                          </span>
+                          <span className="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800">
+                            {line.frequencyMinutes} min freq.
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="font-bold text-sm text-white">{line.name}</h3>
-                      <p className="text-xs text-slate-400 mt-0.5">
-                        {line.origin} ➔ {line.destination}
-                      </p>
-                      <div className="flex items-center gap-2 mt-2 text-[11px] text-slate-400">
-                        <span className="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800">
-                          {line.stopsIda.length} paradas (Ida)
-                        </span>
-                        <span className="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800">
-                          {line.frequencyMinutes} min freq.
-                        </span>
+
+                    <div className="flex flex-col gap-1.5 items-end flex-shrink-0">
+                      <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                        <button
+                          onClick={() => setSelectedLineId(line.id)}
+                          className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+                            line.id === selectedLineId
+                              ? 'bg-emerald-600 text-white shadow-sm'
+                              : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+                          }`}
+                        >
+                          {line.id === selectedLineId ? 'Ativa' : 'Selecionar'}
+                        </button>
+
+                        <button
+                          onClick={() => setEditingLine(line)}
+                          className="px-2.5 py-1 rounded-lg bg-sky-600/30 hover:bg-sky-600 text-sky-200 hover:text-white border border-sky-500/40 text-xs font-bold flex items-center gap-1 transition shadow-sm"
+                          title="Editar nome, itinerário de vias, paradas e traçado desta rota"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          <span>Editar Rota</span>
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-1 flex-wrap justify-end">
+                        <button
+                          onClick={() => setExternalMapsLine(line)}
+                          title="Refazer percurso completo (Ida + Volta juntos) externamente no Google Maps"
+                          className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-600/20 hover:bg-emerald-600 hover:text-white text-emerald-300 border border-emerald-500/40 flex items-center gap-1 transition"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                          <span>Maps (Ida+Volta)</span>
+                        </button>
+                        <button
+                          onClick={() => handleRecalculateLineStreets(line)}
+                          disabled={calibratingLineId === line.id}
+                          title="Calibrar traçado 100% nas ruas reais com OSRM"
+                          className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/40 flex items-center gap-1 transition"
+                        >
+                          <Milestone className="w-3 h-3" />
+                          <span>{calibratingLineId === line.id ? 'Traçando...' : 'Traçar Ruas'}</span>
+                        </button>
+                        {confirmDeleteLineId === line.id ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => handleDeleteLine(line.id)}
+                              className="px-2 py-0.5 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold"
+                            >
+                              Confirmar
+                            </button>
+                            <button
+                              onClick={() => setConfirmDeleteLineId(null)}
+                              className="px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px]"
+                            >
+                              Cancelar
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => setConfirmDeleteLineId(line.id)}
+                            title="Excluir linha do sistema"
+                            className="p-1 text-slate-500 hover:text-rose-400 hover:bg-rose-950/40 rounded-md transition"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
-
-                  <div className="flex flex-col gap-1.5 items-end">
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => setSelectedLineId(line.id)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${
-                          line.id === selectedLineId
-                            ? 'bg-emerald-600 text-white shadow-sm'
-                            : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
-                        }`}
-                      >
-                        {line.id === selectedLineId ? 'Ativa' : 'Selecionar'}
-                      </button>
-
-                      <button
-                        onClick={() => setEditingLine(line)}
-                        className="px-2.5 py-1 rounded-lg bg-sky-600/30 hover:bg-sky-600 text-sky-200 hover:text-white border border-sky-500/40 text-xs font-bold flex items-center gap-1 transition shadow-sm"
-                        title="Editar nome, itinerário de vias, paradas e traçado desta rota"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                        <span>Editar Rota</span>
-                      </button>
-                    </div>
-
-                    <div className="flex items-center gap-1">
-                      <button
-                        onClick={() => handleRecalculateLineStreets(line)}
-                        disabled={calibratingLineId === line.id}
-                        title="Calibrar traçado 100% nas ruas reais com OSRM"
-                        className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/40 flex items-center gap-1 transition"
-                      >
-                        <Milestone className="w-3 h-3" />
-                        <span>{calibratingLineId === line.id ? 'Traçando...' : 'Traçar Ruas'}</span>
-                      </button>
-                      <button
-                        onClick={() => handleDeleteLine(line.id)}
-                        title="Excluir linha do sistema"
-                        className="p-1 text-slate-500 hover:text-rose-400 hover:bg-rose-950/40 rounded-md transition"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
         {/* TAB 2: STOPS & ITINERARY */}
+        {activeTab === 'stops' && !currentSelectedLine && (
+          <div className="p-8 rounded-2xl bg-slate-900/50 border border-dashed border-slate-700 text-center space-y-2">
+            <MapPin className="w-8 h-8 text-slate-500 mx-auto" />
+            <h3 className="text-sm font-bold text-white">Nenhuma linha selecionada</h3>
+            <p className="text-xs text-slate-400">
+              Cadastre uma linha na aba <strong>1. Linhas</strong> ou grave um trajeto via GPS primeiro para gerenciar suas paradas.
+            </p>
+          </div>
+        )}
         {activeTab === 'stops' && currentSelectedLine && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1146,6 +1214,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         )}
 
         {/* TAB 3: SCHEDULES / DEPARTURES */}
+        {activeTab === 'schedules' && !currentSelectedLine && (
+          <div className="p-8 rounded-2xl bg-slate-900/50 border border-dashed border-slate-700 text-center space-y-2">
+            <Clock className="w-8 h-8 text-slate-500 mx-auto" />
+            <h3 className="text-sm font-bold text-white">Nenhuma linha selecionada</h3>
+            <p className="text-xs text-slate-400">
+              Cadastre ou grave uma linha primeiro para definir os horários de partida.
+            </p>
+          </div>
+        )}
         {activeTab === 'schedules' && currentSelectedLine && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -1263,7 +1340,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-white">Frota de Ônibus da Viação Fortaleza</h2>
+                <h2 className="text-base font-bold text-white">Frota de Ônibus — Transportes Urbano</h2>
                 <p className="text-xs text-slate-400">
                   Veículos cadastrados com prefixo, placa, acessibilidade e ar condicionado.
                 </p>
@@ -1358,41 +1435,51 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             )}
 
             {/* Vehicles Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-              {vehicles.map((veh) => (
-                <div
-                  key={veh.id}
-                  className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-start justify-between gap-3"
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center font-black text-sm">
-                      {veh.prefix.slice(-3)}
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-sm text-white flex items-center gap-2">
-                        <span>Carro {veh.prefix}</span>
-                        <span className="text-[10px] font-mono text-slate-400 bg-slate-950 px-1.5 py-0.5 rounded-sm">
-                          {veh.plate}
-                        </span>
-                      </h3>
-                      <p className="text-[11px] text-slate-400 mt-0.5">{veh.model}</p>
-                      <div className="flex items-center gap-1.5 mt-2">
-                        {veh.hasAirConditioning && (
-                          <span className="px-2 py-0.5 rounded-md bg-sky-950/80 text-sky-300 text-[10px] font-semibold border border-sky-800/60">
-                            ❄️ Ar Condicionado
+            {vehicles.length === 0 ? (
+              <div className="p-8 rounded-2xl bg-slate-900/50 border border-dashed border-slate-700 text-center space-y-2">
+                <Truck className="w-8 h-8 text-slate-500 mx-auto" />
+                <h3 className="text-sm font-bold text-white">Nenhum veículo cadastrado</h3>
+                <p className="text-xs text-slate-400">
+                  Clique em <strong>Novo Veículo</strong> acima para cadastrar carros na frota da Transportes Urbano.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                {vehicles.map((veh) => (
+                  <div
+                    key={veh.id}
+                    className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-start justify-between gap-3"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center font-black text-sm">
+                        {veh.prefix.slice(-3)}
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-sm text-white flex items-center gap-2">
+                          <span>Carro {veh.prefix}</span>
+                          <span className="text-[10px] font-mono text-slate-400 bg-slate-950 px-1.5 py-0.5 rounded-sm">
+                            {veh.plate}
                           </span>
-                        )}
-                        {veh.hasAccessibilityLift && (
-                          <span className="px-2 py-0.5 rounded-md bg-slate-950 text-slate-300 text-[10px] font-semibold border border-slate-800">
-                            ♿ Acessível
-                          </span>
-                        )}
+                        </h3>
+                        <p className="text-[11px] text-slate-400 mt-0.5">{veh.model}</p>
+                        <div className="flex items-center gap-1.5 mt-2">
+                          {veh.hasAirConditioning && (
+                            <span className="px-2 py-0.5 rounded-md bg-sky-950/80 text-sky-300 text-[10px] font-semibold border border-sky-800/60">
+                              ❄️ Ar Condicionado
+                            </span>
+                          )}
+                          {veh.hasAccessibilityLift && (
+                            <span className="px-2 py-0.5 rounded-md bg-slate-950 text-slate-300 text-[10px] font-semibold border border-slate-800">
+                              ♿ Acessível
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -1414,18 +1501,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {recordedTracks.length > 0 && (
-                <button
-                  onClick={() => {
-                    if (window.confirm('Deseja limpar todo o histórico de trajetos GPS gravados?')) {
-                      StorageService.clearRecordedTracks();
-                      showFeedback('Histórico de trajetos GPS limpo.');
-                    }
-                  }}
-                  className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-rose-700 text-slate-400 hover:text-rose-300 text-xs font-semibold flex items-center gap-1.5 transition self-start sm:self-auto"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>Limpar Histórico GPS</span>
-                </button>
+                confirmClearTracks ? (
+                  <div className="flex items-center gap-1.5 self-start sm:self-auto">
+                    <button
+                      onClick={() => {
+                        StorageService.clearRecordedTracks();
+                        setConfirmClearTracks(false);
+                        showFeedback('Histórico de trajetos GPS limpo.');
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold"
+                    >
+                      Confirmar Limpeza
+                    </button>
+                    <button
+                      onClick={() => setConfirmClearTracks(false)}
+                      className="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setConfirmClearTracks(true)}
+                    className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-rose-700 text-slate-400 hover:text-rose-300 text-xs font-semibold flex items-center gap-1.5 transition self-start sm:self-auto"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Limpar Histórico GPS</span>
+                  </button>
+                )
               )}
             </div>
 
@@ -1545,18 +1648,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <Download className="w-3.5 h-3.5" />
                       </button>
 
-                      <button
-                        onClick={() => {
-                          if (window.confirm(`Excluir o trajeto gravado "${track.name}"?`)) {
-                            StorageService.deleteRecordedTrack(track.id);
-                            showFeedback('Trajeto excluído do histórico.');
-                          }
-                        }}
-                        title="Excluir gravação"
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 transition"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {confirmDeleteTrackId === track.id ? (
+                        <div className="flex items-center gap-1">
+                          <button
+                            onClick={() => {
+                              StorageService.deleteRecordedTrack(track.id);
+                              setConfirmDeleteTrackId(null);
+                              showFeedback('Trajeto excluído do histórico.');
+                            }}
+                            className="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold"
+                          >
+                            Confirmar Exclusão
+                          </button>
+                          <button
+                            onClick={() => setConfirmDeleteTrackId(null)}
+                            className="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-[10px]"
+                          >
+                            Cancelar
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => setConfirmDeleteTrackId(track.id)}
+                          title="Excluir gravação"
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 transition"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -1662,22 +1781,39 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </label>
               </div>
 
-              {/* Reset Card */}
+              {/* Clear All / Blank Reset Card */}
               <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between gap-4">
                 <div>
                   <RotateCcw className="w-6 h-6 text-rose-400 mb-2" />
-                  <h3 className="font-bold text-sm text-white">Restaurar Padrão</h3>
+                  <h3 className="font-bold text-sm text-white">Zerar / Limpar Linhas</h3>
                   <p className="text-xs text-slate-400 mt-1">
-                    Volta para as linhas oficiais da Viação Fortaleza com traçados calibrados nas ruas.
+                    Remove todas as linhas e veículos salvos para deixar o aplicativo em branco para gravação de novas rotas.
                   </p>
                 </div>
-                <button
-                  onClick={handleResetDefaults}
-                  className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-rose-600 hover:text-white text-slate-300 font-bold text-xs flex items-center justify-center gap-2 transition"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  <span>Restaurar Fábrica</span>
-                </button>
+                {confirmResetBlank ? (
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={handleResetBlank}
+                      className="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition"
+                    >
+                      Confirmar Limpeza
+                    </button>
+                    <button
+                      onClick={() => setConfirmResetBlank(false)}
+                      className="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 font-semibold text-xs"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setConfirmResetBlank(true)}
+                    className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-rose-600 hover:text-white text-slate-300 font-bold text-xs flex items-center justify-center gap-2 transition"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                    <span>Deixar em Branco</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -1729,10 +1865,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           track={creatingLineFromTrack}
           isOpen={Boolean(creatingLineFromTrack)}
           onClose={() => setCreatingLineFromTrack(null)}
-          onSuccess={(msg) => {
+          onSuccess={(msg, newLine) => {
             onLinesChange(StorageService.getLines());
+            if (newLine) setSelectedLineId(newLine.id);
             showFeedback(msg);
           }}
+        />
+      )}
+
+      {/* Open External Google Maps Modal (Ida + Volta) */}
+      {externalMapsLine && (
+        <OpenExternalMapsModal
+          line={externalMapsLine}
+          isOpen={Boolean(externalMapsLine)}
+          onClose={() => setExternalMapsLine(null)}
         />
       )}
     </div>

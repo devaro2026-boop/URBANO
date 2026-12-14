@@ -57,7 +57,7 @@ export default function App() {
   const selectedLine = lines.find((l) => l.id === selectedLineId) || lines[0] || null;
 
   return (
-    <div className="flex flex-col min-h-screen w-full bg-slate-950 font-sans text-slate-100 antialiased selection:bg-emerald-600 selection:text-white">
+    <div className="flex flex-col h-[100dvh] w-full overflow-hidden bg-slate-950 font-sans text-slate-100 antialiased selection:bg-emerald-600 selection:text-white">
       {/* Top Navbar */}
       <Navbar
         currentTab={currentTab}
@@ -67,7 +67,7 @@ export default function App() {
       />
 
       {/* Main View Area */}
-      <main className="flex-1 flex flex-col relative w-full h-[calc(100vh-64px)] overflow-hidden">
+      <main className="flex-1 flex flex-col relative w-full h-[calc(100dvh-56px)] sm:h-[calc(100dvh-64px)] overflow-hidden">
         {currentTab === 'driver' && (
           <DriverNavigation
             selectedLine={selectedLine}

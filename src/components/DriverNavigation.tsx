@@ -90,6 +90,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
   const busMarkerRef = useRef<L.Marker | null>(null);
   const accuracyCircleRef = useRef<L.Circle | null>(null);
   const recordedGpsLayerRef = useRef<L.LayerGroup | null>(null);
+  const approachLayerRef = useRef<L.LayerGroup | null>(null);
 
   // Direction: 'ida' or 'volta'
   const [direction, setDirection] = useState<'ida' | 'volta'>('ida');
@@ -113,6 +114,15 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
   const [isCleanMapMode, setIsCleanMapMode] = useState(false);
   const [showMobileRouteMenu, setShowMobileRouteMenu] = useState(false);
   const [selectedTerminalFilter, setSelectedTerminalFilter] = useState<string>('todos');
+
+  // In-app navigation phase: 'idle' | 'approach' (garage/current pos -> route start) | 'on_route'
+  const [inAppNavPhase, setInAppNavPhase] = useState<'idle' | 'approach' | 'on_route'>('idle');
+  const [approachPath, setApproachPath] = useState<[number, number][]>([]);
+  const [approachManeuvers, setApproachManeuvers] = useState<TurnManeuver[]>([]);
+  const [approachManeuverIndex, setApproachManeuverIndex] = useState(0);
+  const [approachDurationSeconds, setApproachDurationSeconds] = useState(0);
+  const [isLoadingApproach, setIsLoadingApproach] = useState(false);
+  const [navStatusBanner, setNavStatusBanner] = useState<string | null>(null);
 
   // Filter lines by selected terminal
   const filteredLines = useMemo(() => {
@@ -220,6 +230,38 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
     );
   }, [currentCoords, nextManeuver]);
 
+  // Approach (garage/current location -> route start) derived guidance
+  const nextApproachManeuver: TurnManeuver | undefined =
+    approachManeuvers[approachManeuverIndex] || approachManeuvers[0];
+
+  const distanceToRouteStart = useMemo(() => {
+    if (activePath.length === 0) return 0;
+    return calculateDistanceMeters(
+      currentCoords[0],
+      currentCoords[1],
+      activePath[0][0],
+      activePath[0][1]
+    );
+  }, [currentCoords, activePath]);
+
+  const distanceToNextApproachManeuver = useMemo(() => {
+    if (!nextApproachManeuver) return 0;
+    return calculateDistanceMeters(
+      currentCoords[0],
+      currentCoords[1],
+      nextApproachManeuver.lat,
+      nextApproachManeuver.lng
+    );
+  }, [currentCoords, nextApproachManeuver]);
+
+  const approachEtaMinutes = useMemo(() => {
+    if (inAppNavPhase !== 'approach') return 0;
+    if (currentSpeed >= 5) {
+      return estimateETAminutes(distanceToRouteStart, currentSpeed);
+    }
+    return Math.max(1, Math.round(approachDurationSeconds / 60) || estimateETAminutes(distanceToRouteStart, 25));
+  }, [inAppNavPhase, distanceToRouteStart, currentSpeed, approachDurationSeconds]);
+
   // Speed warning threshold
   const activeSpeedLimit = selectedLine?.speedLimit || 50;
   const isOverSpeed = currentSpeed > activeSpeedLimit;
@@ -287,6 +329,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
       maneuverMarkersLayerRef.current = L.layerGroup().addTo(map);
       terminalsLayerRef.current = L.layerGroup().addTo(map);
       recordedGpsLayerRef.current = L.layerGroup().addTo(map);
+      approachLayerRef.current = L.layerGroup().addTo(map);
 
       // Initial fit to route, or center on device location if no route saved yet
       setTimeout(() => {
@@ -381,6 +424,83 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
     }
   }, [gpsPoints, gpsMarkedStops, isFollowingBus]);
 
+  // Render Approach Route (current location / garage -> start of the route)
+  useEffect(() => {
+    const layer = approachLayerRef.current;
+    if (!layer) return;
+
+    layer.clearLayers();
+
+    if (inAppNavPhase !== 'approach' || approachPath.length < 2) {
+      return;
+    }
+
+    // Dark casing for high contrast over any map theme
+    const casing = L.polyline(approachPath, {
+      color: '#082f49',
+      weight: 12,
+      opacity: 0.85,
+      lineCap: 'round',
+      lineJoin: 'round',
+    });
+
+    // Bright sky-blue approach line
+    const line = L.polyline(approachPath, {
+      color: '#0ea5e9',
+      weight: 7,
+      opacity: 0.95,
+      lineCap: 'round',
+      lineJoin: 'round',
+    });
+
+    // White dashed center guidance
+    const dashed = L.polyline(approachPath, {
+      color: '#e0f2fe',
+      weight: 3,
+      dashArray: '8, 12',
+      opacity: 0.95,
+      lineCap: 'round',
+      lineJoin: 'round',
+    });
+
+    layer.addLayer(casing);
+    layer.addLayer(line);
+    layer.addLayer(dashed);
+
+    // Origin badge ("SUA POSIÇÃO / GARAGEM")
+    const originHtml = `
+      <div class="px-2 py-0.5 rounded-lg bg-sky-600 text-white font-black text-[10px] shadow-xl border-2 border-white flex items-center gap-1 whitespace-nowrap">
+        <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+        <span>ORIGEM / GARAGEM</span>
+      </div>
+    `;
+    const originIcon = L.divIcon({
+      className: 'custom-approach-origin-marker',
+      html: originHtml,
+      iconAnchor: [55, 28],
+    });
+    layer.addLayer(L.marker(approachPath[0], { icon: originIcon, zIndexOffset: 950 }));
+
+    // Approach turn markers (skip depart & arrive to avoid clutter)
+    approachManeuvers.forEach((m, idx) => {
+      if (idx === 0 || idx === approachManeuvers.length - 1) return;
+      const isCurrent = idx === approachManeuverIndex;
+      const mIcon = L.divIcon({
+        className: 'custom-approach-turn-marker',
+        html: `<div class="w-4 h-4 rounded-full ${
+          isCurrent ? 'bg-sky-400 scale-125 ring-2 ring-white' : 'bg-sky-700/90'
+        } border border-white shadow-md"></div>`,
+        iconSize: [16, 16],
+        iconAnchor: [8, 8],
+      });
+      layer.addLayer(
+        L.marker([m.lat, m.lng], { icon: mIcon, zIndexOffset: 880 }).bindPopup(
+          `<div class="text-slate-900 font-sans text-xs"><strong>Deslocamento #${idx}</strong><br/>${m.instruction}</div>`
+        )
+      );
+    });
+  }, [inAppNavPhase, approachPath, approachManeuvers, approachManeuverIndex]);
+
 
   // Update map tiles when theme changes
   useEffect(() => {
@@ -406,6 +526,12 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
 
   // KEY: Whenever line or direction changes, reset coordinates and fit bounds to the route!
   useEffect(() => {
+    setInAppNavPhase('idle');
+    setApproachPath([]);
+    setApproachManeuvers([]);
+    setApproachManeuverIndex(0);
+    setApproachDurationSeconds(0);
+
     if (selectedLine && activePath.length > 0) {
       setCurrentCoords(activePath[0]);
       setCurrentStopIndex(0);
@@ -712,6 +838,162 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
     }
   }, [currentManeuverIndex, activeManeuvers, settings.voiceAnnouncements]);
 
+  // Show temporary navigation status banner
+  const flashNavBanner = useCallback((text: string, ms = 4000) => {
+    setNavStatusBanner(text);
+    setTimeout(() => setNavStatusBanner((prev) => (prev === text ? null : prev)), ms);
+  }, []);
+
+  // Switch seamlessly from approach phase onto the actual route
+  const handleEnterRoutePhase = useCallback(() => {
+    setInAppNavPhase('on_route');
+    setApproachPath([]);
+    setApproachManeuvers([]);
+    setApproachManeuverIndex(0);
+    setApproachDurationSeconds(0);
+    setCurrentStopIndex(0);
+    setCurrentManeuverIndex(0);
+    setGpsMode('real');
+    setIsSimulating(false);
+    setIsFollowingBus(true);
+    flashNavBanner('Você chegou ao ponto inicial! Navegação da linha iniciada.', 4500);
+    if (settings.voiceAnnouncements) {
+      soundService.playChime();
+      setTimeout(() => {
+        soundService.speak('Você chegou ao ponto inicial. Iniciando navegação da linha.');
+      }, 350);
+    }
+  }, [flashNavBanner, settings.voiceAnnouncements]);
+
+  // Stop active in-app navigation
+  const handleStopInAppNavigation = useCallback(() => {
+    setInAppNavPhase('idle');
+    setApproachPath([]);
+    setApproachManeuvers([]);
+    setApproachManeuverIndex(0);
+    setApproachDurationSeconds(0);
+    setIsFollowingBus(false);
+    flashNavBanner('Navegação encerrada.', 2500);
+    if (activePath.length > 0 && mapInstanceRef.current) {
+      const bounds = L.latLngBounds(activePath);
+      if (bounds.isValid()) {
+        mapInstanceRef.current.fitBounds(bounds, { padding: [60, 60], maxZoom: 16, animate: true });
+      }
+    }
+  }, [activePath, flashNavBanner]);
+
+  // Start in-app navigation from current GPS location (e.g., garage) to route start
+  const handleStartInAppNavigation = useCallback(() => {
+    if (!selectedLine || activePath.length === 0) return;
+
+    if (!navigator.geolocation) {
+      setGeoWarningBanner('Geolocalização não é suportada neste navegador.');
+      setTimeout(() => setGeoWarningBanner(null), 4500);
+      return;
+    }
+
+    setIsLoadingApproach(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const originCoords: [number, number] = [pos.coords.latitude, pos.coords.longitude];
+        const routeStart = activePath[0];
+        setCurrentCoords(originCoords);
+        setGpsMode('real');
+        setIsSimulating(false);
+        setIsFollowingBus(true);
+
+        const distToStart = calculateDistanceMeters(
+          originCoords[0],
+          originCoords[1],
+          routeStart[0],
+          routeStart[1]
+        );
+
+        // If already at or very close to the start point, go directly on route
+        if (distToStart <= Math.max(settings.geofenceRadiusMeters, 80)) {
+          setIsLoadingApproach(false);
+          handleEnterRoutePhase();
+          if (mapInstanceRef.current) {
+            mapInstanceRef.current.setView(originCoords, 16, { animate: true });
+          }
+          return;
+        }
+
+        try {
+          const detailed = await RoutingService.fetchDetailedNavigationRoute(
+            { lat: originCoords[0], lng: originCoords[1] },
+            { lat: routeStart[0], lng: routeStart[1] }
+          );
+
+          setApproachPath(detailed.coords);
+          setApproachManeuvers(detailed.maneuvers);
+          setApproachManeuverIndex(0);
+          setApproachDurationSeconds(detailed.durationSeconds);
+          setInAppNavPhase('approach');
+
+          flashNavBanner(
+            detailed.isFallback
+              ? 'Navegando até o ponto inicial da rota (linha direta).'
+              : `Trajeto até o início da rota calculado (${formatDistance(detailed.distanceMeters)}).`,
+            5000
+          );
+
+          if (settings.voiceAnnouncements) {
+            soundService.playChime();
+            setTimeout(() => {
+              soundService.speak(
+                `Iniciando navegação da sua posição até o ponto de partida da linha ${selectedLine.code}. Siga a linha azul.`
+              );
+            }, 350);
+          }
+
+          if (mapInstanceRef.current && detailed.coords.length >= 2) {
+            const bounds = L.latLngBounds([...detailed.coords, ...activePath]);
+            if (bounds.isValid()) {
+              mapInstanceRef.current.fitBounds(bounds, { padding: [70, 70], maxZoom: 16, animate: true });
+            }
+          }
+        } catch (err) {
+          console.error('Erro ao calcular rota de aproximação:', err);
+          setGeoWarningBanner('Não foi possível calcular o trajeto até o início da rota.');
+          setTimeout(() => setGeoWarningBanner(null), 4000);
+        } finally {
+          setIsLoadingApproach(false);
+        }
+      },
+      (err) => {
+        console.warn('Erro ao obter localização atual:', err.message);
+        setIsLoadingApproach(false);
+        setGeoWarningBanner('Ative o GPS do aparelho e permita a localização para navegar desde onde está.');
+        setTimeout(() => setGeoWarningBanner(null), 5000);
+      },
+      { enableHighAccuracy: true, timeout: 9000, maximumAge: 5000 }
+    );
+  }, [selectedLine, activePath, settings.geofenceRadiusMeters, settings.voiceAnnouncements, handleEnterRoutePhase, flashNavBanner]);
+
+  // Speak upcoming approach maneuver
+  const handleSpeakApproachManeuver = useCallback(() => {
+    if (!nextApproachManeuver) return;
+    soundService.playChime();
+    setTimeout(() => {
+      soundService.speak(`Deslocamento: ${nextApproachManeuver.instruction}.`);
+    }, 350);
+  }, [nextApproachManeuver]);
+
+  // Advance approach maneuver manually
+  const handleAdvanceApproachManeuver = useCallback(() => {
+    if (approachManeuverIndex < approachManeuvers.length - 1) {
+      const nextIdx = approachManeuverIndex + 1;
+      setApproachManeuverIndex(nextIdx);
+      const target = approachManeuvers[nextIdx];
+      if (settings.voiceAnnouncements && target) {
+        soundService.speak(`Deslocamento: ${target.instruction}.`);
+      }
+    } else {
+      handleEnterRoutePhase();
+    }
+  }, [approachManeuverIndex, approachManeuvers, settings.voiceAnnouncements, handleEnterRoutePhase]);
+
   // Real GPS Geolocation Watcher
   useEffect(() => {
     if (gpsMode !== 'real') return;
@@ -745,6 +1027,27 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
         // Speed warning sound
         if (settings.speedWarning && kmh > activeSpeedLimit) {
           soundService.playSpeedWarning();
+        }
+
+        // Auto-transition from approach (garage) to route start when arriving
+        if (inAppNavPhase === 'approach' && activePath.length > 0) {
+          const distStart = calculateDistanceMeters(latitude, longitude, activePath[0][0], activePath[0][1]);
+          if (distStart <= Math.max(settings.geofenceRadiusMeters, 60)) {
+            handleEnterRoutePhase();
+            return;
+          }
+          if (nextApproachManeuver) {
+            const distAppMan = calculateDistanceMeters(
+              latitude,
+              longitude,
+              nextApproachManeuver.lat,
+              nextApproachManeuver.lng
+            );
+            if (distAppMan <= 50 && approachManeuverIndex < approachManeuvers.length - 1) {
+              setApproachManeuverIndex((prev) => prev + 1);
+            }
+          }
+          return;
         }
 
         // Auto-advance if close to next stop
@@ -783,6 +1086,12 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
     settings.autoAdvanceStops,
     settings.geofenceRadiusMeters,
     activeSpeedLimit,
+    inAppNavPhase,
+    activePath,
+    nextApproachManeuver,
+    approachManeuverIndex,
+    approachManeuvers.length,
+    handleEnterRoutePhase,
     nextStop,
     nextManeuver,
     handleAdvanceStop,
@@ -898,7 +1207,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
   const lineBeingConsulted = allLines.find((l) => l.id === searchLineId) || selectedLine;
 
   return (
-    <div className="flex flex-col h-[calc(100vh-64px)] w-full overflow-hidden bg-slate-950 text-slate-100">
+    <div className="flex flex-col h-[calc(100dvh-56px)] sm:h-[calc(100dvh-64px)] w-full overflow-hidden bg-slate-950 text-slate-100">
       {/* Top Driver Bar: Responsive (compact on mobile, rich on desktop) */}
       <div className="bg-slate-900 border-b border-slate-800 px-3 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-2 z-10 shadow-md">
         {!selectedLine ? (
@@ -1061,6 +1370,28 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
 
             {/* Desktop Action Controls & Line Selector */}
             <div className="hidden sm:flex items-center gap-2 flex-wrap justify-end">
+              {/* Button: In-App Navigation ("Iniciar Rota" from garage/current location) */}
+              {inAppNavPhase === 'idle' ? (
+                <button
+                  onClick={handleStartInAppNavigation}
+                  disabled={isLoadingApproach || activePath.length === 0}
+                  className="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white text-xs font-black flex items-center gap-1.5 shadow-md transition ring-1 ring-sky-400/50"
+                  title="Iniciar navegação no app a partir de onde você está (ex: garagem) até o início da rota"
+                >
+                  <Navigation className="w-3.5 h-3.5" />
+                  <span>{isLoadingApproach ? 'Calculando...' : 'Iniciar Rota'}</span>
+                </button>
+              ) : (
+                <button
+                  onClick={handleStopInAppNavigation}
+                  className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black flex items-center gap-1.5 shadow-md transition"
+                  title="Encerrar navegação ativa no app"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>Parar Navegação</span>
+                </button>
+              )}
+
               {/* Button: "Abrir no Maps (Ida+Volta)" */}
               <button
                 onClick={() => setShowExternalMapsModal(true)}
@@ -1187,8 +1518,15 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
 
         {/* Geolocation Warning Banner */}
         {geoWarningBanner && (
-          <div className="absolute top-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-xl bg-rose-950/95 border border-rose-700 text-rose-200 font-bold text-xs shadow-2xl">
+          <div className="absolute top-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-xl bg-rose-950/95 border border-rose-700 text-rose-200 font-bold text-xs shadow-2xl max-w-[92vw] text-center">
             {geoWarningBanner}
+          </div>
+        )}
+
+        {/* Navigation Status Banner */}
+        {navStatusBanner && (
+          <div className="absolute top-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-xl bg-sky-600 text-white font-bold text-xs shadow-2xl border border-sky-300/60 max-w-[92vw] text-center animate-in fade-in zoom-in-95 duration-200">
+            {navStatusBanner}
           </div>
         )}
 
@@ -1249,8 +1587,98 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
         {/* --- OVERLAYS VISIBLE WHEN NOT IN CLEAN MAP MODE --- */}
         {!isCleanMapMode && (
           <>
-            {/* HUD Top Center: Turn Guidance Card */}
-            {nextManeuver && (
+            {/* HUD Top Center: Approach Turn Guidance (Garage/Current Position -> Route Start) */}
+            {inAppNavPhase === 'approach' && nextApproachManeuver ? (
+              <>
+                {/* Desktop Approach Guidance Card */}
+                <div className="hidden sm:block absolute top-3 left-1/2 -translate-x-1/2 z-20 w-11/12 max-w-lg pointer-events-auto">
+                  <div className="bg-slate-900/95 border-2 border-sky-500 rounded-2xl p-3 shadow-2xl backdrop-blur-md flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-sky-600/30 border border-sky-500/70 flex items-center justify-center flex-shrink-0">
+                        {renderTurnIcon(nextApproachManeuver.turnType)}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[10px] font-black uppercase tracking-wider text-sky-400">
+                            Deslocamento até o Início da Rota
+                          </span>
+                          <span className="text-[10px] font-mono text-sky-200 font-bold">
+                            {formatDistance(distanceToRouteStart)} • ~{approachEtaMinutes} min
+                          </span>
+                        </div>
+                        <h4 className="text-xs sm:text-sm font-extrabold text-white leading-tight truncate">
+                          {nextApproachManeuver.instruction}
+                        </h4>
+                        <p className="text-[11px] text-slate-300 truncate mt-0.5">
+                          Próxima conversão em <strong className="text-sky-300">{formatDistance(distanceToNextApproachManeuver)}</strong>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                      <button
+                        onClick={handleSpeakApproachManeuver}
+                        title="Ouvir instrução de deslocamento"
+                        className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 transition active:scale-95"
+                      >
+                        <Volume2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={handleAdvanceApproachManeuver}
+                        title="Avançar passo do deslocamento"
+                        className="px-2.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-1 transition"
+                      >
+                        <span>Próx.</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="mt-1.5 flex justify-center">
+                    <button
+                      onClick={handleEnterRoutePhase}
+                      className="px-3 py-1 rounded-lg bg-emerald-600/95 hover:bg-emerald-500 text-white text-[11px] font-bold shadow-lg border border-emerald-400/50 transition"
+                    >
+                      Já estou no início • Iniciar Linha Agora
+                    </button>
+                  </div>
+                </div>
+
+                {/* Mobile Approach Guidance Strip */}
+                <div className="sm:hidden absolute top-2 left-2 right-2 z-20 pointer-events-auto">
+                  <div className="bg-slate-900/95 border border-sky-500 rounded-xl px-2.5 py-1.5 shadow-xl backdrop-blur-md flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-7 h-7 rounded-lg bg-sky-600/30 border border-sky-500/70 flex items-center justify-center flex-shrink-0">
+                        {renderTurnIcon(nextApproachManeuver.turnType)}
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-bold text-sky-400 uppercase tracking-tight block leading-none">
+                          Até início • {formatDistance(distanceToRouteStart)} (~{approachEtaMinutes}m)
+                        </span>
+                        <p className="text-xs font-black text-white truncate leading-tight mt-0.5">
+                          {nextApproachManeuver.instruction}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1 flex-shrink-0">
+                      <button
+                        onClick={handleSpeakApproachManeuver}
+                        className="p-1 rounded-lg bg-slate-800 text-sky-400 active:scale-95"
+                        title="Ouvir instrução"
+                      >
+                        <Volume2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={handleEnterRoutePhase}
+                        className="px-2 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[10px] active:scale-95"
+                        title="Pular deslocamento e iniciar a linha"
+                      >
+                        Iniciar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </>
+            ) : nextManeuver ? (
               <>
                 {/* Desktop Turn Guidance Card */}
                 <div className="hidden sm:block absolute top-3 left-1/2 -translate-x-1/2 z-20 w-11/12 max-w-lg pointer-events-auto">
@@ -1332,7 +1760,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
                   </div>
                 </div>
               </>
-            )}
+            ) : null}
 
             {/* HUD Speedometer */}
             {/* Desktop Speedometer Card */}
@@ -1375,7 +1803,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
             </div>
 
             {/* Mobile Speedometer Pill (tiny compact badge) */}
-            <div className="sm:hidden absolute top-14 left-2 z-20 pointer-events-auto">
+            <div className="sm:hidden absolute top-16 left-2 z-20 pointer-events-auto">
               <div
                 className={`px-2 py-1 rounded-xl border backdrop-blur-md shadow-lg flex items-center gap-1.5 ${
                   isOverSpeed
@@ -1502,7 +1930,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
             </div>
 
             {/* Mobile Compact Control Bar (vertical icon pill on right edge) */}
-            <div className="sm:hidden absolute top-14 right-2 z-20 flex flex-col items-end gap-1.5 pointer-events-auto">
+            <div className="sm:hidden absolute top-16 right-2 z-20 flex flex-col items-end gap-1.5 pointer-events-auto">
               <div className="bg-slate-950/90 border border-slate-800 backdrop-blur-md p-1 rounded-xl shadow-xl flex flex-col gap-1.5">
                 <button
                   onClick={() => setIsFollowingBus(!isFollowingBus)}
@@ -1569,7 +1997,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
 
         {/* Sidebar / Drawer: Itinerary Stops List */}
         {showStopsList && (
-          <div className="absolute top-16 right-3 bottom-24 w-80 max-w-[calc(100vw-24px)] z-30 bg-slate-900/95 border border-slate-700 rounded-2xl shadow-2xl backdrop-blur-md flex flex-col overflow-hidden animate-in fade-in slide-in-from-right-4 duration-200">
+          <div className="absolute top-14 sm:top-16 right-2 sm:right-3 bottom-20 sm:bottom-24 w-80 max-w-[calc(100vw-16px)] z-30 bg-slate-900/95 border border-slate-700 rounded-2xl shadow-2xl backdrop-blur-md flex flex-col overflow-hidden animate-in fade-in slide-in-from-right-4 duration-200">
             <div className="p-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
               <h3 className="font-bold text-sm text-white flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-emerald-400" />
@@ -1866,6 +2294,26 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
                 </div>
 
                 <div className="flex items-center gap-1 flex-shrink-0">
+                  {inAppNavPhase === 'idle' ? (
+                    <button
+                      onClick={handleStartInAppNavigation}
+                      disabled={isLoadingApproach || activePath.length === 0}
+                      title="Iniciar navegação no app a partir da sua localização atual"
+                      className="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-1 shadow-md active:scale-95 transition"
+                    >
+                      <Navigation className="w-3.5 h-3.5" />
+                      <span>{isLoadingApproach ? '...' : 'Iniciar'}</span>
+                    </button>
+                  ) : (
+                    <button
+                      onClick={handleStopInAppNavigation}
+                      title="Encerrar navegação ativa"
+                      className="p-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold shadow-md active:scale-95 transition"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+
                   {!isTripFinished ? (
                     <button
                       onClick={handleAdvanceStop}
@@ -2305,6 +2753,37 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
 
             {/* Action Buttons List */}
             <div className="grid grid-cols-1 gap-2 pt-1">
+              {inAppNavPhase === 'idle' ? (
+                <button
+                  onClick={() => {
+                    setShowMobileRouteMenu(false);
+                    handleStartInAppNavigation();
+                  }}
+                  disabled={isLoadingApproach || activePath.length === 0}
+                  className="w-full py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-bold text-xs flex items-center justify-between shadow-md active:scale-95 transition"
+                >
+                  <span className="flex items-center gap-2">
+                    <Navigation className="w-4 h-4" />
+                    <span>{isLoadingApproach ? 'Calculando rota...' : 'Iniciar Navegação no App'}</span>
+                  </span>
+                  <span className="text-[10px] bg-sky-700/60 px-2 py-0.5 rounded">Da garagem</span>
+                </button>
+              ) : (
+                <button
+                  onClick={() => {
+                    setShowMobileRouteMenu(false);
+                    handleStopInAppNavigation();
+                  }}
+                  className="w-full py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center justify-between shadow-md active:scale-95 transition"
+                >
+                  <span className="flex items-center gap-2">
+                    <X className="w-4 h-4" />
+                    <span>Parar Navegação Ativa</span>
+                  </span>
+                  <span className="text-[10px] bg-rose-700/60 px-2 py-0.5 rounded">Encerrar</span>
+                </button>
+              )}
+
               <button
                 onClick={() => {
                   setShowMobileRouteMenu(false);

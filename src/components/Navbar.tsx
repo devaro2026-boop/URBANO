@@ -57,11 +57,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="h-16 bg-slate-900 border-b border-slate-800 px-3 sm:px-6 flex items-center justify-between gap-3 select-none">
+    <header className="h-14 sm:h-16 bg-slate-900 border-b border-slate-800 px-2 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-3 select-none flex-shrink-0">
       {/* Brand logo & title */}
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white shadow-lg shadow-emerald-950/40 border border-emerald-400/40">
-          <Bus className="w-5 h-5" />
+      <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white shadow-lg shadow-emerald-950/40 border border-emerald-400/40">
+          <Bus className="w-4 h-4 sm:w-5 sm:h-5" />
         </div>
         <div className="hidden sm:block">
           <div className="flex items-center gap-1.5">
@@ -75,46 +75,47 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* Main Mode Navigation (Tabs) */}
-      <nav className="flex items-center gap-1 bg-slate-950 p-1 rounded-2xl border border-slate-800">
+      <nav className="flex items-center gap-0.5 sm:gap-1 bg-slate-950 p-1 rounded-2xl border border-slate-800 min-w-0">
         <button
           onClick={() => onChangeTab('driver')}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+          className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition whitespace-nowrap ${
             currentTab === 'driver'
               ? 'bg-emerald-600 text-white shadow-md'
               : 'text-slate-400 hover:text-white'
           }`}
         >
-          <Navigation className="w-3.5 h-3.5" />
+          <Navigation className="w-3.5 h-3.5 flex-shrink-0" />
           <span>Motorista</span>
         </button>
 
         <button
           onClick={() => onChangeTab('admin')}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+          className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition whitespace-nowrap ${
             currentTab === 'admin'
               ? 'bg-emerald-600 text-white shadow-md'
               : 'text-slate-400 hover:text-white'
           }`}
         >
-          <Settings className="w-3.5 h-3.5" />
-          <span>Gestão & Linhas</span>
+          <Settings className="w-3.5 h-3.5 flex-shrink-0" />
+          <span className="sm:hidden">Gestão</span>
+          <span className="hidden sm:inline">Gestão & Linhas</span>
         </button>
 
         <button
           onClick={() => onChangeTab('cco')}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+          className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition whitespace-nowrap ${
             currentTab === 'cco'
               ? 'bg-emerald-600 text-white shadow-md'
               : 'text-slate-400 hover:text-white'
           }`}
         >
-          <Radio className="w-3.5 h-3.5 text-rose-400" />
+          <Radio className="w-3.5 h-3.5 text-rose-400 flex-shrink-0" />
           <span>CCO</span>
         </button>
       </nav>
 
       {/* Right Tools: Clock, Sound Toggle, Fullscreen, PWA Install */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
         {/* Real-time Clock */}
         <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono font-bold text-emerald-400 tabular-nums">
           <Clock className="w-3.5 h-3.5 text-slate-400" />

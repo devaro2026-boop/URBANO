@@ -1,7 +1,14 @@
 @import "tailwindcss";
 
 /* Leaflet marker container cleanup */
-.custom-stop-marker, .driver-bus-icon, .custom-maneuver-marker, .custom-terminal-marker {
+.custom-stop-marker,
+.driver-bus-icon,
+.custom-maneuver-marker,
+.custom-terminal-marker,
+.custom-approach-origin-marker,
+.custom-approach-turn-marker,
+.custom-gps-stop-marker,
+.live-gps-device-marker {
   background: transparent !important;
   border: none !important;
 }
@@ -19,4 +26,28 @@
 }
 .leaflet-container {
   font-family: inherit !important;
+}
+
+/* Keep Leaflet zoom buttons cleanly above the mobile bottom cockpit bar */
+@media (max-width: 639px) {
+  .leaflet-bottom.leaflet-right {
+    bottom: 78px !important;
+    right: 4px !important;
+  }
+  .leaflet-bottom.leaflet-left {
+    bottom: 76px !important;
+  }
+  .leaflet-control-zoom a {
+    width: 34px !important;
+    height: 34px !important;
+    line-height: 34px !important;
+    font-size: 16px !important;
+  }
+}
+
+/* Prevent horizontal overflow and smooth touch scrolling on mobile */
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overscroll-behavior-y: none;
 }

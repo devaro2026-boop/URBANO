@@ -31,10 +31,10 @@ export const PWAInstallButton: React.FC = () => {
       <button
         onClick={handleClick}
         title="Instalar Transportes Urbano no celular ou computador (PWA)"
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-950/50 border border-emerald-400/30 transition active:scale-95"
+        className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 text-xs font-bold rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-950/50 border border-emerald-400/30 transition active:scale-95"
       >
-        <Download className="w-3.5 h-3.5 animate-bounce" />
-        <span className="whitespace-nowrap">Instalar App</span>
+        <Download className="w-3.5 h-3.5" />
+        <span className="hidden sm:inline whitespace-nowrap">Instalar App</span>
       </button>
 
       {/* Guide Modal for iOS or manual install fallback */}

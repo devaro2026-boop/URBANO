@@ -168,7 +168,7 @@ export const GpsTrackRecorderWidget: React.FC<GpsTrackRecorderWidgetProps> = ({
   return (
     <>
       {/* Floating GPS Recorder Panel on the map */}
-      <div className="absolute top-16 right-3 z-30 flex flex-col items-end gap-2 max-w-sm">
+      <div className="absolute top-14 sm:top-16 left-2 right-2 sm:left-auto sm:right-3 z-30 flex flex-col items-stretch sm:items-end gap-2 sm:max-w-sm">
         {/* Feedback alert */}
         {feedback && (
           <div
@@ -184,7 +184,7 @@ export const GpsTrackRecorderWidget: React.FC<GpsTrackRecorderWidgetProps> = ({
         )}
 
         {/* Main Recorder Card */}
-        <div className="bg-slate-900/95 border border-slate-700/80 rounded-2xl shadow-2xl backdrop-blur-md overflow-hidden transition-all duration-200 w-72 sm:w-80">
+        <div className="bg-slate-900/95 border border-slate-700/80 rounded-2xl shadow-2xl backdrop-blur-md overflow-hidden transition-all duration-200 w-full sm:w-80">
           {/* Header Strip */}
           <div
             className={`px-3.5 py-2.5 flex items-center justify-between cursor-pointer border-b ${

@@ -322,11 +322,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       stopsVolta: stopDirection === 'volta' ? updatedStops : currentSelectedLine.stopsVolta,
       routePathIda:
         stopDirection === 'ida'
-          ? [...currentSelectedLine.routePathIda, [newStop.lat, newStop.lng]]
+          ? currentSelectedLine.routePathIda.length === 0
+            ? [[newStop.lat, newStop.lng]]
+            : currentSelectedLine.routePathIda
           : currentSelectedLine.routePathIda,
       routePathVolta:
         stopDirection === 'volta'
-          ? [...currentSelectedLine.routePathVolta, [newStop.lat, newStop.lng]]
+          ? currentSelectedLine.routePathVolta.length === 0
+            ? [[newStop.lat, newStop.lng]]
+            : currentSelectedLine.routePathVolta
           : currentSelectedLine.routePathVolta,
     };
 

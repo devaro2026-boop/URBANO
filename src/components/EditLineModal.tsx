@@ -13,6 +13,10 @@ import {
   AlertCircle,
   Radio,
   PenTool,
+  Move,
+  Trash2,
+  Scissors,
+  Plus,
 } from 'lucide-react';
 import React, { useState } from 'react';
 
@@ -55,6 +59,7 @@ export const EditLineModal: React.FC<EditLineModalProps> = ({
 
   // Draw modal state
   const [drawModalDir, setDrawModalDir] = useState<'ida' | 'volta' | null>(null);
+  const [drawModalAction, setDrawModalAction] = useState<'model' | 'new'>('model');
 
   // Available GPS tracks
   const recordedTracks: RecordedGpsTrack[] = StorageService.getRecordedTracks();
@@ -140,6 +145,51 @@ export const EditLineModal: React.FC<EditLineModalProps> = ({
       }
     }
 
+    let updatedManeuversIda = line.maneuversIda;
+    let updatedManeuversVolta = line.maneuversVolta;
+
+    if (pathIda !== line.routePathIda && pathIda.length >= 2) {
+      updatedManeuversIda = [
+        {
+          id: `m-${code.trim()}-i-1`,
+          instruction: `Inicie o percurso em ${origin.trim() || 'Origem'}`,
+          streetName: origin.trim() || 'Origem',
+          turnType: 'straight',
+          lat: pathIda[0][0],
+          lng: pathIda[0][1],
+        },
+        {
+          id: `m-${code.trim()}-i-end`,
+          instruction: `Chegada no destino ${destination.trim() || 'Destino'}`,
+          streetName: destination.trim() || 'Destino',
+          turnType: 'terminal',
+          lat: pathIda[pathIda.length - 1][0],
+          lng: pathIda[pathIda.length - 1][1],
+        },
+      ];
+    }
+
+    if (pathVolta !== line.routePathVolta && pathVolta.length >= 2) {
+      updatedManeuversVolta = [
+        {
+          id: `m-${code.trim()}-v-1`,
+          instruction: `Inicie o percurso em ${destination.trim() || 'Destino'}`,
+          streetName: destination.trim() || 'Destino',
+          turnType: 'straight',
+          lat: pathVolta[0][0],
+          lng: pathVolta[0][1],
+        },
+        {
+          id: `m-${code.trim()}-v-end`,
+          instruction: `Chegada no destino ${origin.trim() || 'Origem'}`,
+          streetName: origin.trim() || 'Origem',
+          turnType: 'terminal',
+          lat: pathVolta[pathVolta.length - 1][0],
+          lng: pathVolta[pathVolta.length - 1][1],
+        },
+      ];
+    }
+
     const updatedLine: BusLine = {
       ...line,
       code: code.trim(),
@@ -164,6 +214,8 @@ export const EditLineModal: React.FC<EditLineModalProps> = ({
       routePathVolta: pathVolta,
       stopsIda: updatedStopsIda,
       stopsVolta: updatedStopsVolta,
+      maneuversIda: updatedManeuversIda,
+      maneuversVolta: updatedManeuversVolta,
     };
 
     StorageService.updateLine(updatedLine);
@@ -388,18 +440,49 @@ export const EditLineModal: React.FC<EditLineModalProps> = ({
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => setDrawModalDir('ida')}
-                      className="px-2 py-1 rounded-lg bg-emerald-600/30 hover:bg-emerald-600 text-emerald-200 border border-emerald-500/40 text-[10px] font-bold flex items-center gap-1 transition"
+                      onClick={() => {
+                        setDrawModalAction('model');
+                        setDrawModalDir('ida');
+                      }}
+                      className="px-2 py-1 rounded-lg bg-sky-600/30 hover:bg-sky-600 text-sky-200 border border-sky-500/40 text-[10px] font-bold flex items-center gap-1 transition"
+                      title="Ajustar e modelar os pontos da rota atual arrastando no mapa"
                     >
-                      <PenTool className="w-3 h-3" />
-                      <span>Desenhar no Mapa</span>
+                      <Move className="w-3 h-3 text-sky-400" />
+                      <span>Modelar</span>
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDrawModalAction('new');
+                        setDrawModalDir('ida');
+                      }}
+                      className="px-2 py-1 rounded-lg bg-emerald-600/30 hover:bg-emerald-600 text-emerald-200 border border-emerald-500/40 text-[10px] font-bold flex items-center gap-1 transition"
+                      title="Apagar a rota antiga e traçar uma nova do zero"
+                    >
+                      <PenTool className="w-3 h-3 text-emerald-400" />
+                      <span>Nova Rota</span>
+                    </button>
+                    {pathIda.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPathIda([]);
+                          showMsg('Traçado de IDA apagado.');
+                        }}
+                        className="p-1 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-800/60 text-rose-300 hover:text-white transition"
+                        title="Apagar traçado da Ida"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    )}
                   </div>
                 </div>
                 <p className="text-[11px] text-slate-400">
                   {pathIda.length > 20
                     ? `Traçado de alta fidelidade (${pathIda.length} coordenadas navegáveis).`
-                    : 'Traçado simplificado ou preliminar.'}
+                    : pathIda.length > 0
+                    ? `Traçado preliminar (${pathIda.length} pontos).`
+                    : 'Nenhum traçado salvo (toque em Nova Rota para desenhar).'}
                 </p>
 
                 {/* Apply GPS Track to Ida */}
@@ -438,11 +521,27 @@ export const EditLineModal: React.FC<EditLineModalProps> = ({
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => setDrawModalDir('volta')}
-                      className="px-2 py-1 rounded-lg bg-cyan-600/30 hover:bg-cyan-600 text-cyan-200 border border-cyan-500/40 text-[10px] font-bold flex items-center gap-1 transition"
+                      onClick={() => {
+                        setDrawModalAction('model');
+                        setDrawModalDir('volta');
+                      }}
+                      className="px-2 py-1 rounded-lg bg-sky-600/30 hover:bg-sky-600 text-sky-200 border border-sky-500/40 text-[10px] font-bold flex items-center gap-1 transition"
+                      title="Ajustar e modelar os pontos da volta arrastando no mapa"
                     >
-                      <PenTool className="w-3 h-3" />
-                      <span>Desenhar no Mapa</span>
+                      <Move className="w-3 h-3 text-sky-400" />
+                      <span>Modelar</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDrawModalAction('new');
+                        setDrawModalDir('volta');
+                      }}
+                      className="px-2 py-1 rounded-lg bg-cyan-600/30 hover:bg-cyan-600 text-cyan-200 border border-cyan-500/40 text-[10px] font-bold flex items-center gap-1 transition"
+                      title="Apagar a volta antiga e traçar uma nova do zero"
+                    >
+                      <PenTool className="w-3 h-3 text-cyan-400" />
+                      <span>Nova Rota</span>
                     </button>
                     <button
                       type="button"
@@ -451,14 +550,29 @@ export const EditLineModal: React.FC<EditLineModalProps> = ({
                       className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold flex items-center gap-1 transition"
                     >
                       <ArrowRightLeft className="w-3 h-3 text-cyan-400" />
-                      <span>Inverter da Ida</span>
+                      <span className="hidden sm:inline">Inverter Ida</span>
                     </button>
+                    {pathVolta.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPathVolta([]);
+                          showMsg('Traçado de VOLTA apagado.');
+                        }}
+                        className="p-1 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-800/60 text-rose-300 hover:text-white transition"
+                        title="Apagar traçado da Volta"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    )}
                   </div>
                 </div>
                 <p className="text-[11px] text-slate-400">
                   {pathVolta.length > 20
                     ? `Traçado de volta com ${pathVolta.length} coordenadas pelas ruas.`
-                    : 'Traçado simplificado ou preliminar.'}
+                    : pathVolta.length > 0
+                    ? `Traçado preliminar (${pathVolta.length} pontos).`
+                    : 'Nenhum traçado salvo (toque em Nova Rota para desenhar).'}
                 </p>
 
                 {/* Apply GPS Track to Volta */}
@@ -568,6 +682,7 @@ export const EditLineModal: React.FC<EditLineModalProps> = ({
           lineName={name}
           direction={drawModalDir}
           initialPath={drawModalDir === 'ida' ? pathIda : pathVolta}
+          startAction={drawModalAction}
           onSave={(newPath) => {
             if (drawModalDir === 'ida') {
               setPathIda(newPath);

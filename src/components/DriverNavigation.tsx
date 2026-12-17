@@ -134,11 +134,10 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
   // GPS Recorder hook
   const { points: gpsPoints, markedStops: gpsMarkedStops, isRecording: isGpsRecording } = useGpsRecorder();
 
-  // GPS & Simulation state
-  const [gpsMode, setGpsMode] = useState<'real' | 'simulated'>(() => (selectedLine ? 'simulated' : 'real'));
-  const [isSimulating, setIsSimulating] = useState(false);
-  const [simSpeedMultiplier, setSimSpeedMultiplier] = useState(1);
-  const [simStepIndex, setSimStepIndex] = useState(0);
+  // GPS & Real state
+  const [gpsMode] = useState<'real'>('real');
+  const [isSimulating] = useState(false);
+  const [simStepIndex] = useState(0);
 
   // Telemetry
   const [currentSpeed, setCurrentSpeed] = useState(0); // km/h
@@ -171,11 +170,6 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
     if (!selectedLine) return [];
     return direction === 'ida' ? selectedLine.routePathIda : selectedLine.routePathVolta;
   }, [direction, selectedLine]);
-
-  // Interpolated smooth path for simulator
-  const simDetailedPath = useMemo(() => {
-    return generateSubPoints(activePath, 10);
-  }, [activePath]);
 
   // Current Next Stop
   const nextStop: BusStop | undefined = activeStops[currentStopIndex];
@@ -514,8 +508,6 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
       setCurrentCoords(activePath[0]);
       setCurrentStopIndex(0);
       setCurrentManeuverIndex(0);
-      setSimStepIndex(0);
-      setIsSimulating(false);
       setSearchLineId(selectedLine.id);
 
       const map = mapInstanceRef.current;
@@ -831,8 +823,6 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
     setApproachDurationSeconds(0);
     setCurrentStopIndex(0);
     setCurrentManeuverIndex(0);
-    setGpsMode('real');
-    setIsSimulating(false);
     setIsFollowingBus(true);
     flashNavBanner('Você chegou ao ponto inicial! Navegação da linha iniciada.', 4500);
     if (settings.voiceAnnouncements) {
@@ -876,8 +866,6 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
         const originCoords: [number, number] = [pos.coords.latitude, pos.coords.longitude];
         const routeStart = activePath[0];
         setCurrentCoords(originCoords);
-        setGpsMode('real');
-        setIsSimulating(false);
         setIsFollowingBus(true);
 
         const distToStart = calculateDistanceMeters(
@@ -979,7 +967,6 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
     if (!navigator.geolocation) {
       setGeoWarningBanner('Geolocalização não é suportada neste navegador.');
       setTimeout(() => setGeoWarningBanner(null), 4000);
-      setGpsMode('simulated');
       return;
     }
 
@@ -1076,86 +1063,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
     handleAdvanceManeuver,
   ]);
 
-  // Simulator step interval
-  useEffect(() => {
-    if (gpsMode !== 'simulated' || !isSimulating) return;
 
-    const intervalTime = Math.max(100, Math.round(600 / simSpeedMultiplier));
-    const interval = setInterval(() => {
-      setSimStepIndex((prev) => {
-        const nextIdx = prev + 1;
-        if (nextIdx >= simDetailedPath.length) {
-          setIsSimulating(false);
-          return prev;
-        }
-
-        const prevPoint = simDetailedPath[prev];
-        const nextPoint = simDetailedPath[nextIdx];
-
-        // Calculate heading
-        const heading = calculateBearing(prevPoint[0], prevPoint[1], nextPoint[0], nextPoint[1]);
-        setCurrentHeading(heading);
-        setCurrentCoords(nextPoint);
-
-        // Simulated speed
-        const baseSpeed = 38 + Math.floor(Math.sin(nextIdx / 3) * 12);
-        setCurrentSpeed(baseSpeed);
-
-        // Check if approaching next stop
-        if (nextStop) {
-          const dist = calculateDistanceMeters(
-            nextPoint[0],
-            nextPoint[1],
-            nextStop.lat,
-            nextStop.lng
-          );
-          if (dist <= settings.geofenceRadiusMeters) {
-            handleAdvanceStop();
-          }
-        }
-
-        // Check if approaching next maneuver
-        if (nextManeuver) {
-          const distMan = calculateDistanceMeters(
-            nextPoint[0],
-            nextPoint[1],
-            nextManeuver.lat,
-            nextManeuver.lng
-          );
-          if (distMan <= 45) {
-            handleAdvanceManeuver();
-          }
-        }
-
-        return nextIdx;
-      });
-    }, intervalTime);
-
-    return () => clearInterval(interval);
-  }, [
-    gpsMode,
-    isSimulating,
-    simSpeedMultiplier,
-    simDetailedPath,
-    nextStop,
-    nextManeuver,
-    settings.geofenceRadiusMeters,
-    handleAdvanceStop,
-    handleAdvanceManeuver,
-  ]);
-
-  // Reset simulator to origin
-  const handleResetSimulator = () => {
-    setIsSimulating(false);
-    setSimStepIndex(0);
-    setCurrentStopIndex(0);
-    setCurrentManeuverIndex(0);
-    if (activePath.length > 0) {
-      setCurrentCoords(activePath[0]);
-      setCurrentHeading(0);
-      setCurrentSpeed(0);
-    }
-  };
 
   // Submit Incident to CCO
   const handleSubmitIncident = (e: React.FormEvent) => {
@@ -1264,7 +1172,6 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
                       setDirection('ida');
                       setCurrentStopIndex(0);
                       setCurrentManeuverIndex(0);
-                      setSimStepIndex(0);
                     }}
                     className={`px-2 py-0.5 font-bold rounded-md transition ${
                       direction === 'ida'
@@ -1279,7 +1186,6 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
                       setDirection('volta');
                       setCurrentStopIndex(0);
                       setCurrentManeuverIndex(0);
-                      setSimStepIndex(0);
                     }}
                     className={`px-2 py-0.5 font-bold rounded-md transition ${
                       direction === 'volta'
@@ -1431,7 +1337,6 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
                     setDirection('ida');
                     setCurrentStopIndex(0);
                     setCurrentManeuverIndex(0);
-                    setSimStepIndex(0);
                   }}
                   className={`px-3 py-1 text-xs font-semibold rounded-lg transition ${
                     direction === 'ida'
@@ -1446,7 +1351,6 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
                     setDirection('volta');
                     setCurrentStopIndex(0);
                     setCurrentManeuverIndex(0);
-                    setSimStepIndex(0);
                   }}
                   className={`px-3 py-1 text-xs font-semibold rounded-lg transition ${
                     direction === 'volta'
@@ -1782,37 +1686,6 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
             {/* HUD Right Controls */}
             {/* Desktop Full Controls */}
             <div className="hidden sm:flex absolute top-16 sm:top-3 right-3 z-20 flex-col gap-2">
-              {/* GPS Mode Toggle (Simulador vs GPS Real) */}
-              <div className="bg-slate-950/90 border border-slate-800 backdrop-blur-md p-1 rounded-xl shadow-xl flex items-center gap-1">
-                <button
-                  onClick={() => {
-                    setGpsMode('simulated');
-                  }}
-                  className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition flex items-center gap-1.5 ${
-                    gpsMode === 'simulated'
-                      ? 'bg-amber-600 text-white shadow-sm'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <Sliders className="w-3.5 h-3.5" />
-                  <span>Simulador</span>
-                </button>
-                <button
-                  onClick={() => {
-                    setGpsMode('real');
-                    setIsSimulating(false);
-                  }}
-                  className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition flex items-center gap-1.5 ${
-                    gpsMode === 'real'
-                      ? 'bg-emerald-600 text-white shadow-sm'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <Navigation className="w-3.5 h-3.5" />
-                  <span>GPS Real</span>
-                </button>
-              </div>
-
               {/* Map theme and Recenter actions */}
               <div className="flex items-center justify-end gap-1.5">
                 <button
@@ -1847,46 +1720,6 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
                   <MapPin className="w-4 h-4" />
                 </button>
               </div>
-
-              {/* Simulator Bar (when simulated mode is on) */}
-              {gpsMode === 'simulated' && (
-                <div className="bg-slate-950/95 border border-amber-500/40 backdrop-blur-md p-2 rounded-xl shadow-2xl flex flex-col gap-1.5 text-xs">
-                  <div className="flex items-center justify-between text-amber-300 font-semibold text-[11px]">
-                    <span>Controle de Simulação</span>
-                    <span>{simSpeedMultiplier}x Vel.</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      onClick={() => setIsSimulating(!isSimulating)}
-                      className={`flex-1 py-1.5 rounded-lg font-bold flex items-center justify-center gap-1.5 transition ${
-                        isSimulating
-                          ? 'bg-amber-600 hover:bg-amber-500 text-white'
-                          : 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                      }`}
-                    >
-                      {isSimulating ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                      <span>{isSimulating ? 'Pausar' : 'Iniciar'}</span>
-                    </button>
-                    <button
-                      onClick={handleResetSimulator}
-                      title="Reiniciar simulador no ponto inicial"
-                      className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      onClick={() =>
-                        setSimSpeedMultiplier(
-                          simSpeedMultiplier === 1 ? 2 : simSpeedMultiplier === 2 ? 4 : 1
-                        )
-                      }
-                      className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold text-[11px]"
-                    >
-                      {simSpeedMultiplier}x
-                    </button>
-                  </div>
-                </div>
-              )}
             </div>
 
             {/* Mobile Compact Control Bar (vertical icon pill on right edge) */}
@@ -1917,40 +1750,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
                 >
                   <MapPin className="w-4 h-4" />
                 </button>
-                <button
-                  onClick={() => {
-                    const nextMode = gpsMode === 'simulated' ? 'real' : 'simulated';
-                    setGpsMode(nextMode);
-                    if (nextMode === 'real') setIsSimulating(false);
-                  }}
-                  title={gpsMode === 'simulated' ? 'Modo: Simulador' : 'Modo: GPS Real'}
-                  className={`p-2 rounded-lg transition ${
-                    gpsMode === 'real' ? 'bg-emerald-600 text-white' : 'bg-amber-600/80 text-white'
-                  }`}
-                >
-                  {gpsMode === 'real' ? <Navigation className="w-4 h-4" /> : <Sliders className="w-4 h-4" />}
-                </button>
               </div>
-
-              {/* Mobile Simulator floating mini badge if simulating */}
-              {gpsMode === 'simulated' && (
-                <div className="bg-slate-950/95 border border-amber-500/50 backdrop-blur-md p-1 rounded-xl shadow-xl flex items-center gap-1">
-                  <button
-                    onClick={() => setIsSimulating(!isSimulating)}
-                    className={`p-1.5 rounded-lg text-white font-bold ${
-                      isSimulating ? 'bg-amber-600' : 'bg-emerald-600'
-                    }`}
-                  >
-                    {isSimulating ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                  </button>
-                  <button
-                    onClick={handleResetSimulator}
-                    className="p-1.5 rounded-lg bg-slate-800 text-slate-300"
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                  </button>
-                </div>
-              )}
             </div>
           </>
         )}
@@ -2288,7 +2088,6 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
                         setDirection(direction === 'ida' ? 'volta' : 'ida');
                         setCurrentStopIndex(0);
                         setCurrentManeuverIndex(0);
-                        setSimStepIndex(0);
                       }}
                       className="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs"
                     >
@@ -2484,7 +2283,6 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
                     setDirection(direction === 'ida' ? 'volta' : 'ida');
                     setCurrentStopIndex(0);
                     setCurrentManeuverIndex(0);
-                    setSimStepIndex(0);
                   }}
                   className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs"
                 >

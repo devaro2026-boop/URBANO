@@ -85,7 +85,7 @@ class GpsRecorderManager {
       });
     }
 
-    // Start Geolocation watcher if supported
+    // Start Geolocation watcher if supported (optimized for background / screen off on mobile)
     if (typeof navigator !== 'undefined' && navigator.geolocation) {
       try {
         this.watchId = navigator.geolocation.watchPosition(
@@ -100,8 +100,8 @@ class GpsRecorderManager {
           },
           {
             enableHighAccuracy: true,
-            maximumAge: 1000,
-            timeout: 10000,
+            maximumAge: 0,
+            timeout: 20000,
           }
         );
       } catch (e) {

@@ -1,13 +1,11 @@
 import { BusLine, RecordedGpsTrack } from '../types/bus';
 import { StorageService } from '../services/storage';
-import { RoutingService } from '../services/routingService';
 import { DrawRouteModal } from './DrawRouteModal';
 import {
   X,
   Save,
   Route,
   Navigation,
-  Milestone,
   RotateCcw,
   Layers,
   ArrowRightLeft,
@@ -53,7 +51,6 @@ export const EditLineModal: React.FC<EditLineModalProps> = ({
   const [pathVolta, setPathVolta] = useState<[number, number][]>(line.routePathVolta || []);
   const [regenerateStops, setRegenerateStops] = useState(true);
 
-  const [isCalibrating, setIsCalibrating] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ text: string; isError?: boolean } | null>(null);
 
   // Draw modal state
@@ -65,34 +62,6 @@ export const EditLineModal: React.FC<EditLineModalProps> = ({
   const showMsg = (text: string, isError = false) => {
     setStatusMsg({ text, isError });
     setTimeout(() => setStatusMsg(null), 3500);
-  };
-
-  // Recalculate route strictly following streets with OSRM
-  const handleRecalculateStreets = async (direction: 'ida' | 'volta') => {
-    setIsCalibrating(true);
-    try {
-      const stops = direction === 'ida' ? line.stopsIda : line.stopsVolta;
-      if (stops.length < 2) {
-        showMsg(`A rota de ${direction} precisa de pelo menos 2 paradas para traçar.`, true);
-        return;
-      }
-      showMsg(`Buscando rota pelas ruas com OSRM para sentido ${direction}...`);
-      const streetCoords = await RoutingService.fetchStreetRoute(
-        stops.map((s) => ({ lat: s.lat, lng: s.lng })),
-        { forceRefresh: true }
-      );
-      if (direction === 'ida') {
-        setPathIda(streetCoords);
-      } else {
-        setPathVolta(streetCoords);
-      }
-      showMsg(`Traçado de ${direction} calibrado com ${streetCoords.length} pontos sobre as ruas!`);
-    } catch (err) {
-      console.error(err);
-      showMsg('Erro ao conectar com serviço de traçado de ruas.', true);
-    } finally {
-      setIsCalibrating(false);
-    }
   };
 
   // Invert Ida trajectory to Volta
@@ -425,15 +394,6 @@ export const EditLineModal: React.FC<EditLineModalProps> = ({
                       <PenTool className="w-3 h-3" />
                       <span>Desenhar no Mapa</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRecalculateStreets('ida')}
-                      disabled={isCalibrating}
-                      className="px-2 py-1 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 border border-amber-500/40 text-[10px] font-bold flex items-center gap-1 transition"
-                    >
-                      <Milestone className="w-3 h-3" />
-                      <span>{isCalibrating ? 'Traçando...' : 'Traçar Ruas (OSRM)'}</span>
-                    </button>
                   </div>
                 </div>
                 <p className="text-[11px] text-slate-400">
@@ -492,15 +452,6 @@ export const EditLineModal: React.FC<EditLineModalProps> = ({
                     >
                       <ArrowRightLeft className="w-3 h-3 text-cyan-400" />
                       <span>Inverter da Ida</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRecalculateStreets('volta')}
-                      disabled={isCalibrating}
-                      className="px-2 py-1 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 border border-amber-500/40 text-[10px] font-bold flex items-center gap-1 transition"
-                    >
-                      <Milestone className="w-3 h-3" />
-                      <span>{isCalibrating ? 'Traçando...' : 'Traçar Ruas'}</span>
                     </button>
                   </div>
                 </div>

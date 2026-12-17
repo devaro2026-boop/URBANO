@@ -43,7 +43,7 @@ export function useGpsRecorder() {
     async (
       lineId: string,
       direction: 'ida' | 'volta',
-      options?: { snapToStreets?: boolean; importMarkedStops?: boolean }
+      options?: { importMarkedStops?: boolean }
     ) => {
       return await gpsRecorderService.copyTrackToLine(lineId, direction, options);
     },

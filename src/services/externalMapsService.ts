@@ -133,7 +133,22 @@ export function getExternalMapsPoints(
     selected = samplePolylineByDistance(voltaRaw, maxPoints);
   } else {
     // 'ida_volta': combined outbound + return in one continuous route!
-    if (idaRaw.length >= 2 && voltaRaw.length >= 2) {
+    const isIdenticalCircularLoop =
+      line.category === 'Circular' &&
+      idaRaw.length >= 2 &&
+      voltaRaw.length >= 2 &&
+      calculateDistanceMeters(idaRaw[0][0], idaRaw[0][1], voltaRaw[0][0], voltaRaw[0][1]) < 50 &&
+      calculateDistanceMeters(
+        idaRaw[idaRaw.length - 1][0],
+        idaRaw[idaRaw.length - 1][1],
+        voltaRaw[voltaRaw.length - 1][0],
+        voltaRaw[voltaRaw.length - 1][1]
+      ) < 50 &&
+      Math.abs(idaRaw.length - voltaRaw.length) <= 2;
+
+    if (isIdenticalCircularLoop) {
+      selected = samplePolylineByDistance(idaRaw, maxPoints);
+    } else if (idaRaw.length >= 2 && voltaRaw.length >= 2) {
       // Split budget evenly between Ida and Volta, sharing the turnaround point
       const idaBudget = Math.max(3, Math.ceil((maxPoints + 1) / 2));
       const voltaBudget = Math.max(3, maxPoints - idaBudget + 1);

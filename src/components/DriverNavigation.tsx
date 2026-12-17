@@ -28,7 +28,6 @@ import {
   ArrowUp,
   GitMerge,
   RotateCw,
-  Milestone,
   Route,
   ListOrdered,
   Calendar,
@@ -107,8 +106,6 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
   const [showExternalMapsModal, setShowExternalMapsModal] = useState(false);
   const [showGpsRecorderWidget, setShowGpsRecorderWidget] = useState<boolean>(() => !selectedLine);
   const [routeTracedBanner, setRouteTracedBanner] = useState(false);
-  const [isSnappingStreets, setIsSnappingStreets] = useState(false);
-  const [streetSnapBanner, setStreetSnapBanner] = useState(false);
   const [geoWarningBanner, setGeoWarningBanner] = useState<string | null>(null);
   const [isMobileCockpitExpanded, setIsMobileCockpitExpanded] = useState(false);
   const [isCleanMapMode, setIsCleanMapMode] = useState(false);
@@ -136,25 +133,6 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
 
   // GPS Recorder hook
   const { points: gpsPoints, markedStops: gpsMarkedStops, isRecording: isGpsRecording } = useGpsRecorder();
-
-  // Recalculates line route with OSRM street-following engine
-  const handleSnapToStreets = async () => {
-    if (!selectedLine) return;
-    setIsSnappingStreets(true);
-    try {
-      const updated = await RoutingService.recalculateLineRoutes(selectedLine);
-      const allCurrentLines = StorageService.getLines();
-      const updatedAll = allCurrentLines.map((l) => (l.id === updated.id ? updated : l));
-      StorageService.saveLines(updatedAll);
-      setStreetSnapBanner(true);
-      setTimeout(() => setStreetSnapBanner(false), 4000);
-      fitRouteOnMap();
-    } catch (err) {
-      console.error('Erro ao calibrar ruas:', err);
-    } finally {
-      setIsSnappingStreets(false);
-    }
-  };
 
   // GPS & Simulation state
   const [gpsMode, setGpsMode] = useState<'real' | 'simulated'>(() => (selectedLine ? 'simulated' : 'real'));
@@ -1446,17 +1424,6 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
                 <span>Editar Rota</span>
               </button>
 
-              {/* Button: "100% nas Ruas (OSRM)" */}
-              <button
-                onClick={handleSnapToStreets}
-                disabled={isSnappingStreets}
-                className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition"
-                title="Calibrar traçado 100% sobre as vias e ruas reais com OSRM"
-              >
-                <Milestone className="w-3.5 h-3.5" />
-                <span>{isSnappingStreets ? 'Calibrando...' : '100% nas Ruas'}</span>
-              </button>
-
               {/* Direction toggle desktop */}
               <div className="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center">
                 <button
@@ -1534,6 +1501,7 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
         {showGpsRecorderWidget && (
           <GpsTrackRecorderWidget
             currentLine={selectedLine}
+            currentDirection={direction}
             allLines={allLines}
             currentCoords={currentCoords}
             isSimulatingBus={isSimulating}
@@ -1553,14 +1521,6 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
           <div className="absolute top-16 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-2xl flex items-center gap-2 animate-in fade-in zoom-in-95 duration-200">
             <Check className="w-4 h-4" />
             <span>Rota da Linha {selectedLine.code} traçada e enquadrada no mapa!</span>
-          </div>
-        )}
-
-        {/* Temporary banner when street snapping completes */}
-        {streetSnapBanner && (
-          <div className="absolute top-20 left-1/2 -translate-x-1/2 z-30 px-4 py-2.5 rounded-xl bg-amber-600 text-white font-bold text-xs shadow-2xl flex items-center gap-2 animate-in fade-in zoom-in-95 duration-200 border-2 border-white">
-            <Milestone className="w-4 h-4" />
-            <span>🛣️ Rota traçada 100% sobre as vias e ruas reais!</span>
           </div>
         )}
 
@@ -2840,23 +2800,6 @@ export const DriverNavigation: React.FC<DriverNavigationProps> = ({
                   <span>Editar Dados & Ruas da Linha</span>
                 </span>
                 <span className="text-[10px] text-slate-400">Modificar</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setShowMobileRouteMenu(false);
-                  handleSnapToStreets();
-                }}
-                disabled={isSnappingStreets}
-                className="w-full py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs flex items-center justify-between shadow-md active:scale-95 transition"
-              >
-                <span className="flex items-center gap-2">
-                  <Milestone className="w-4 h-4" />
-                  <span>Calibrar 100% nas Ruas (OSRM)</span>
-                </span>
-                <span className="text-[10px] bg-amber-700/60 px-2 py-0.5 rounded">
-                  {isSnappingStreets ? 'Calibrando...' : 'Ajustar'}
-                </span>
               </button>
 
               <button

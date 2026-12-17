@@ -1,7 +1,6 @@
 import { RecordedGpsTrack, BusLine, BusStop } from '../types/bus';
 import { StorageService } from './storage';
 import { calculateDistanceMeters } from './geoUtils';
-import { RoutingService } from './routingService';
 
 export interface GpsRecorderState {
   isRecording: boolean;
@@ -238,13 +237,11 @@ class GpsRecorderManager {
 
   /**
    * Copies recorded points directly to a BusLine (Ida or Volta)
-   * Option to calibrate with OSRM street network or keep raw GPS path
    */
   async copyTrackToLine(
     lineId: string,
     direction: 'ida' | 'volta',
     options: {
-      snapToStreets?: boolean;
       importMarkedStops?: boolean;
     } = {}
   ): Promise<{ success: boolean; message: string; updatedLine?: BusLine }> {
@@ -254,43 +251,25 @@ class GpsRecorderManager {
       return { success: false, message: 'Linha não encontrada.' };
     }
 
-    let finalPoints = [...this.state.points];
+    const finalPoints = [...this.state.points];
     if (finalPoints.length < 2) {
       return { success: false, message: 'O trajeto gravado precisa de pelo menos 2 pontos.' };
     }
 
-    // If snapToStreets requested and we have points
-    if (options.snapToStreets && finalPoints.length >= 2) {
-      try {
-        // Sample waypoints to not overflow OSRM URL: take start, end, and up to 25 evenly spaced points
-        const sampled: { lat: number; lng: number }[] = [];
-        const step = Math.max(1, Math.floor(finalPoints.length / 25));
-        for (let i = 0; i < finalPoints.length; i += step) {
-          sampled.push({ lat: finalPoints[i][0], lng: finalPoints[i][1] });
-        }
-        // Ensure last point is included
-        const lastPt = finalPoints[finalPoints.length - 1];
-        if (
-          sampled[sampled.length - 1].lat !== lastPt[0] ||
-          sampled[sampled.length - 1].lng !== lastPt[1]
-        ) {
-          sampled.push({ lat: lastPt[0], lng: lastPt[1] });
-        }
-
-        const snapped = await RoutingService.fetchStreetRoute(sampled, { forceRefresh: true });
-        if (snapped && snapped.length > 5) {
-          finalPoints = snapped;
-        }
-      } catch (err) {
-        console.warn('Could not snap track to streets with OSRM, using raw GPS track:', err);
-      }
-    }
+    // Generate updated maneuvers from the real GPS trail so old-route turns don't linger
+    const destLabel =
+      direction === 'ida'
+        ? line.destination || `Final da Linha ${line.code} (Ida)`
+        : line.origin || `Final da Linha ${line.code} (Volta)`;
+    const gpsManeuvers = this.buildManeuversFromPath(finalPoints, line.code, direction, destLabel);
 
     // Build updated line
     const updatedLine: BusLine = {
       ...line,
       routePathIda: direction === 'ida' ? finalPoints : line.routePathIda,
       routePathVolta: direction === 'volta' ? finalPoints : line.routePathVolta,
+      maneuversIda: direction === 'ida' ? gpsManeuvers : line.maneuversIda,
+      maneuversVolta: direction === 'volta' ? gpsManeuvers : line.maneuversVolta,
     };
 
     // If importMarkedStops
@@ -333,6 +312,77 @@ class GpsRecorderManager {
       message: `Trajeto copiado com sucesso para a Linha ${line.code} (${direction === 'ida' ? 'Sentido Ida' : 'Sentido Volta'}) com ${finalPoints.length} pontos!`,
       updatedLine,
     };
+  }
+
+  private buildManeuversFromPath(
+    points: [number, number][],
+    lineCode: string,
+    direction: 'ida' | 'volta',
+    destinationLabel: string
+  ) {
+    if (points.length < 2) return [];
+    const dirPrefix = direction === 'ida' ? 'i' : 'v';
+    const toRad = (deg: number) => (deg * Math.PI) / 180;
+    const bearing = (a: [number, number], b: [number, number]) => {
+      const lat1 = toRad(a[0]);
+      const lat2 = toRad(b[0]);
+      const dLon = toRad(b[1] - a[1]);
+      const y = Math.sin(dLon) * Math.cos(lat2);
+      const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+      return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+    };
+
+    // Sample points at least ~35m apart to avoid GPS jitter false turns
+    const sampled: [number, number][] = [points[0]];
+    for (let i = 1; i < points.length - 1; i++) {
+      if (calculateDistanceMeters(sampled[sampled.length - 1][0], sampled[sampled.length - 1][1], points[i][0], points[i][1]) >= 35) {
+        sampled.push(points[i]);
+      }
+    }
+    sampled.push(points[points.length - 1]);
+
+    const maneuvers: NonNullable<BusLine['maneuversIda']> = [
+      {
+        id: `m-${lineCode}-${dirPrefix}-gps-1`,
+        instruction: 'Inicie o percurso gravado via GPS',
+        streetName: 'Trajeto GPS Real',
+        turnType: 'straight',
+        lat: sampled[0][0],
+        lng: sampled[0][1],
+      },
+    ];
+
+    for (let i = 1; i < sampled.length - 1; i++) {
+      const b1 = bearing(sampled[i - 1], sampled[i]);
+      const b2 = bearing(sampled[i], sampled[i + 1]);
+      let diff = b2 - b1;
+      if (diff > 180) diff -= 360;
+      if (diff < -180) diff += 360;
+
+      if (Math.abs(diff) >= 42) {
+        const isRight = diff > 0;
+        maneuvers.push({
+          id: `m-${lineCode}-${dirPrefix}-gps-${maneuvers.length + 1}`,
+          instruction: isRight ? 'Vire à direita conforme trajeto GPS' : 'Vire à esquerda conforme trajeto GPS',
+          streetName: 'Trajeto GPS Real',
+          turnType: isRight ? 'turn-right' : 'turn-left',
+          lat: sampled[i][0],
+          lng: sampled[i][1],
+        });
+      }
+    }
+
+    const last = sampled[sampled.length - 1];
+    maneuvers.push({
+      id: `m-${lineCode}-${dirPrefix}-gps-${maneuvers.length + 1}`,
+      instruction: `Chegada em ${destinationLabel}`,
+      streetName: destinationLabel,
+      turnType: 'terminal',
+      lat: last[0],
+      lng: last[1],
+    });
+
+    return maneuvers;
   }
 }
 

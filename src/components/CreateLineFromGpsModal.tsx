@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { RecordedGpsTrack, BusLine, BusStop } from '../types/bus';
-import { RoutingService } from '../services/routingService';
 import { StorageService } from '../services/storage';
-import { X, PlusCircle, Radio, Sparkles, Navigation, AlertCircle } from 'lucide-react';
+import { X, PlusCircle, Radio, Navigation, AlertCircle } from 'lucide-react';
 
 interface CreateLineFromGpsModalProps {
   track: RecordedGpsTrack;
@@ -23,7 +22,6 @@ export const CreateLineFromGpsModal: React.FC<CreateLineFromGpsModalProps> = ({
   const [destination, setDestination] = useState('Ponto Final');
   const [direction, setDirection] = useState<'ida' | 'volta'>('ida');
   const [mirrorReturn, setMirrorReturn] = useState(true);
-  const [snapToStreets, setSnapToStreets] = useState(true);
   const [importMarkedStops] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -38,31 +36,7 @@ export const CreateLineFromGpsModal: React.FC<CreateLineFromGpsModalProps> = ({
     setErrorMsg(null);
     setIsCreating(true);
     try {
-      let finalCoords = [...track.points];
-
-      if (snapToStreets && finalCoords.length >= 2) {
-        try {
-          const sampled: { lat: number; lng: number }[] = [];
-          const step = Math.max(1, Math.floor(finalCoords.length / 25));
-          for (let i = 0; i < finalCoords.length; i += step) {
-            sampled.push({ lat: finalCoords[i][0], lng: finalCoords[i][1] });
-          }
-          const lastPt = finalCoords[finalCoords.length - 1];
-          if (
-            sampled[sampled.length - 1].lat !== lastPt[0] ||
-            sampled[sampled.length - 1].lng !== lastPt[1]
-          ) {
-            sampled.push({ lat: lastPt[0], lng: lastPt[1] });
-          }
-
-          const snapped = await RoutingService.fetchStreetRoute(sampled, { forceRefresh: true });
-          if (snapped && snapped.length > 5) {
-            finalCoords = snapped;
-          }
-        } catch (e) {
-          console.warn('Falha ao calibrar OSRM, usando coordenadas brutas de GPS:', e);
-        }
-      }
+      const finalCoords = [...track.points];
 
       let stops: BusStop[] = [];
       if (importMarkedStops && track.markedStops && track.markedStops.length > 0) {
@@ -248,24 +222,6 @@ export const CreateLineFromGpsModal: React.FC<CreateLineFromGpsModalProps> = ({
           </div>
 
           <div className="space-y-2 pt-1 text-xs">
-            <label className="flex items-start gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={snapToStreets}
-                onChange={(e) => setSnapToStreets(e.target.checked)}
-                className="rounded-sm bg-slate-950 border-slate-700 text-purple-600 focus:ring-0 mt-0.5"
-              />
-              <div>
-                <span className="font-semibold text-slate-200 flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-                  Calibrar percurso sobre as ruas reais com OSRM
-                </span>
-                <span className="text-[10px] text-slate-400 block">
-                  Ajusta os pontos do GPS exatamente ao asfalto das ruas percorridas.
-                </span>
-              </div>
-            </label>
-
             <label className="flex items-start gap-2 cursor-pointer">
               <input
                 type="checkbox"

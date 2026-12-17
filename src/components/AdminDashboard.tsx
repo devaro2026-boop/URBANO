@@ -15,7 +15,6 @@ import {
   Layers,
   ChevronDown,
   ChevronUp,
-  Milestone,
   Route,
   RefreshCw,
   Radio,
@@ -26,7 +25,6 @@ import {
 } from 'lucide-react';
 import { BusLine, BusStop, DepartureTime, BusVehicle, RecordedGpsTrack } from '../types/bus';
 import { StorageService } from '../services/storage';
-import { RoutingService } from '../services/routingService';
 import { EditLineModal } from './EditLineModal';
 import { EditStopModal } from './EditStopModal';
 import { ApplyGpsTrackModal } from './ApplyGpsTrackModal';
@@ -50,8 +48,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [activeTab, setActiveTab] = useState<'lines' | 'stops' | 'schedules' | 'vehicles' | 'gpsTracks' | 'backup'>('lines');
   const [selectedLineId, setSelectedLineId] = useState<string>(lines[0]?.id || '');
   const [feedbackMessage, setFeedbackMessage] = useState<{ text: string; isError?: boolean } | null>(null);
-  const [calibratingLineId, setCalibratingLineId] = useState<string | null>(null);
-  const [isCalibratingAll, setIsCalibratingAll] = useState(false);
 
   // Edit Line Modal state
   const [editingLine, setEditingLine] = useState<BusLine | null>(null);
@@ -149,40 +145,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const showFeedback = (text: string, isError = false) => {
     setFeedbackMessage({ text, isError });
     setTimeout(() => setFeedbackMessage(null), 3000);
-  };
-
-  // Recalculate single line street routes with OSRM
-  const handleRecalculateLineStreets = async (line: BusLine) => {
-    setCalibratingLineId(line.id);
-    try {
-      const updated = await RoutingService.recalculateLineRoutes(line);
-      const updatedLines = lines.map((l) => (l.id === updated.id ? updated : l));
-      onLinesChange(updatedLines);
-      StorageService.saveLines(updatedLines);
-      showFeedback(`🛣️ Traçado da linha ${line.code} calibrado nas ruas reais (${updated.routePathIda.length} pontos de ida)!`);
-    } catch (err) {
-      console.error(err);
-      showFeedback('Erro ao traçar rota pelas ruas. Tente novamente.', true);
-    } finally {
-      setCalibratingLineId(null);
-    }
-  };
-
-  // Recalculate ALL lines with OSRM
-  const handleRecalculateAllLinesStreets = async () => {
-    setIsCalibratingAll(true);
-    try {
-      showFeedback('Iniciando calibração de todas as linhas pelas ruas reais...');
-      const updated = await RoutingService.recalculateAllLines(lines);
-      onLinesChange(updated);
-      StorageService.saveLines(updated);
-      showFeedback('🛣️ Todas as linhas foram 100% calibradas pelas ruas reais de Fortaleza!');
-    } catch (err) {
-      console.error(err);
-      showFeedback('Falha ao recalcular todas as linhas.', true);
-    } finally {
-      setIsCalibratingAll(false);
-    }
   };
 
   // Handle Create Line
@@ -504,6 +466,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     showFeedback('Todas as linhas e veículos foram removidos. Sistema pronto para novas gravações.');
   };
 
+  // Restore/load the 35 official lines from the sheet (Moovit/ETUFOR)
+  const handleRestorePhotoLines = () => {
+    const restored = StorageService.restorePhotoLines();
+    onLinesChange(restored);
+    if (restored.length > 0) setSelectedLineId(restored[0].id);
+    showFeedback(`35 linhas oficiais da planilha (Moovit/ETUFOR) carregadas! Total atual: ${restored.length} linhas.`);
+  };
+
   return (
     <div className="flex-1 w-full bg-slate-950 text-slate-100 p-4 sm:p-6 overflow-y-auto">
       <div className="max-w-6xl mx-auto space-y-6">
@@ -805,9 +775,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <h3 className="text-sm font-bold text-white">Nenhuma linha salva no sistema</h3>
                 <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
                   O aplicativo está em branco pronto para você gravar novas rotas via GPS na aba{' '}
-                  <strong className="text-emerald-400">Navegação Motorista</strong> ou cadastrar linhas manualmente clicando em{' '}
-                  <strong className="text-white">Nova Linha</strong> acima.
+                  <strong className="text-emerald-400">Navegação Motorista</strong>, cadastrar linhas manualmente acima ou recarregar as 35 linhas oficiais da planilha.
                 </p>
+                <div className="pt-2">
+                  <button
+                    onClick={handleRestorePhotoLines}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-md"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Carregar 35 Linhas da Planilha (Moovit/ETUFOR)</span>
+                  </button>
+                </div>
               </div>
             ) : (
               /* Lines List Table */
@@ -875,15 +853,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         >
                           <ExternalLink className="w-3 h-3" />
                           <span>Maps (Ida+Volta)</span>
-                        </button>
-                        <button
-                          onClick={() => handleRecalculateLineStreets(line)}
-                          disabled={calibratingLineId === line.id}
-                          title="Calibrar traçado 100% nas ruas reais com OSRM"
-                          className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/40 flex items-center gap-1 transition"
-                        >
-                          <Milestone className="w-3 h-3" />
-                          <span>{calibratingLineId === line.id ? 'Traçando...' : 'Traçar Ruas'}</span>
                         </button>
                         {confirmDeleteLineId === line.id ? (
                           <div className="flex items-center gap-1">
@@ -967,16 +936,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     Sentido Volta ({currentSelectedLine.stopsVolta.length})
                   </button>
                 </div>
-
-                <button
-                  onClick={() => handleRecalculateLineStreets(currentSelectedLine)}
-                  disabled={calibratingLineId === currentSelectedLine.id}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white text-xs font-bold transition shadow-sm"
-                  title="Calcular e traçar percurso exatamente sobre o asfalto das ruas reais (OSRM)"
-                >
-                  <Milestone className="w-4 h-4" />
-                  <span>{calibratingLineId === currentSelectedLine.id ? 'Traçando...' : 'Traçar pelas Ruas (OSRM)'}</span>
-                </button>
 
                 <button
                   onClick={() => setIsAddingStop(!isAddingStop)}
@@ -1723,25 +1682,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </button>
               </div>
 
-              {/* OSRM Calibration Card */}
-              <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between gap-4">
-                <div>
-                  <Milestone className="w-6 h-6 text-amber-400 mb-2" />
-                  <h3 className="font-bold text-sm text-white">Traçado nas Ruas (OSRM)</h3>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Calibra todas as linhas para seguir 100% o asfalto das ruas de Fortaleza.
-                  </p>
-                </div>
-                <button
-                  onClick={handleRecalculateAllLinesStreets}
-                  disabled={isCalibratingAll}
-                  className="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white font-bold text-xs flex items-center justify-center gap-2 transition"
-                >
-                  <RefreshCw className={`w-4 h-4 ${isCalibratingAll ? 'animate-spin' : ''}`} />
-                  <span>{isCalibratingAll ? 'Calibrando...' : 'Calibrar Todas nas Ruas'}</span>
-                </button>
-              </div>
-
               {/* Export Card */}
               <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between gap-4">
                 <div>
@@ -1779,6 +1719,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     className="hidden"
                   />
                 </label>
+              </div>
+
+              {/* Restore 35 Photo Lines Card */}
+              <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between gap-4">
+                <div>
+                  <Layers className="w-6 h-6 text-emerald-400 mb-2" />
+                  <h3 className="font-bold text-sm text-white">35 Linhas da Planilha (Moovit)</h3>
+                  <p className="text-xs text-slate-400 mt-1">
+                    Recarrega os 35 itinerários reais de Fortaleza (ETUFOR/Moovit) mantendo suas outras linhas personalizadas e permitindo edição completa.
+                  </p>
+                </div>
+                <button
+                  onClick={handleRestorePhotoLines}
+                  className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  <span>Carregar 35 Linhas Oficiais</span>
+                </button>
               </div>
 
               {/* Clear All / Blank Reset Card */}

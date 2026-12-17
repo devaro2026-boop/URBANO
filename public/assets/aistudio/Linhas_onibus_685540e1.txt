@@ -1,0 +1,618 @@
+OBS :(a linha 014) ela não tem ida e volta tradicionalmente ela faz um circulo 
+Início / Final De Linha | Seletivo (014) - Fátima
+Código 36
+
+Avenida Borges De Melo, 1540a - Fátima
+Avenida Borges De Melo | Aquartelamento General Tibúrcio - Fátima
+Avenida Borges De Melo | Aquartelamento General Tibúrcio - Fátima
+Avenida Borges De Melo, 104-128 - Jardim América
+Rua Jorge Dumar | Eeep Paulo VI - Jardim América
+Rua Jorge Dumar | Posto De Saúde Dr Luís Costa - Benfica
+Rua Marechal Deodoro|Estádio Presidente Vargas - Benfica
+Rua Marechal Deodoro | Ifce - Campus Fortaleza - Benfica
+Avenida Treze De Maio | Ufc - Centro De Humanidades - Benfica
+Avenida Da Universidade | Seletivo (012/014/077/302/310/316/389/502) - Benfica
+Avenida Da Universidade, 2361 - Benfica
+Avenida Da Universidade | Colégio Adventista Paulo César Afonso - Benfica
+Rua General Sampaio | Seletivo (012/014/070/302/355/389/390) - Centro
+Rua General Sampaio I Shopping Camelo - Centro
+Rua General Sampaio | Shopping Central - Centro
+Terminal Santuário Da Fé
+Avenida Tristão Gonçalves, 219 - Centro
+Rua Castro E Silva, 425 - Centro
+Rua Castro E Silva, 166 - Centro
+Rua Castro E Silva, 31 - Centro
+Rua Rufino De Alencar | Catedral Metropolitana De Fortaleza - Centro
+Rua Rufino De Alencar | Paço Municipal - Centro
+Rua Vinte E Cinco De Março, 158 - Centro
+Avenida Dom Manuel, 470 - Centro
+Avenida Dom Manuel | Praça Pajeú - Centro
+Avenida Dom Manuel, 1316 - Centro
+Avenida Aguanambi | Seletivo Etufor - José Bonifácio
+Avenida Aguanambi | Praça Do Ciclista - José Bonifácio
+Avenida Aguanambi, 802-804 - Fátima
+Avenida Aguanambi, 1346 - Fátima
+Avenida Aguanambi | Departamento De Homicídios E Proteção À Pessoa - Fátima
+Avenida Aguanambi | Centro Integrado De Segurança Pública - Aeroporto
+Avenida Borges De Melo, 780 | Centro Integrado De Segurança Pública - Aeroporto
+Avenida Borges De Melo | Rodoviária João Thomé - Fátima
+Início / Final De Linha | Seletivo (014) - Fátima
+
+
+(Linha 027 sentido papicu:)
+ 
+Terminal Siqueira
+Avenida General Osório De Paiva | Paróquia São José - Vila Peri
+Avenida General Osório De Paiva, 2373-2399 - Vila Peri
+Avenida General Osório De Paiva, 2165 - Vila Peri
+Avenida General Osório De Paiva, 1921 - Vila Peri
+Rua Leão Do Norte, 479 - Vila Peri
+Rua Leão Do Norte, 323 - Vila Peri
+Rua Espanha, 205 - Vila Pery
+Rua Nereu Ramos | Garagem Ms Turismo - Parangaba
+Avenida Godofredo Maciel, 1155 - Itaperi
+Avenida Godofredo Maciel, 858 - Itaperi
+Avenida Godofredo Maciel, 619 - Maraponga
+Rua Germano Franck, 945 - Parangaba
+Rua Germano Franck | Condomínio Parque Morabem - Parangaba
+Rua Germano Franck, 115 - Itaoca
+Rua Almirante Rubim, 1649 - Itaóca
+Rua Almirante Rubim, 1429-1503 - Itaóca
+Outros horários: 14:43, 15:05
+
+Código 822
+
+Rua César Rosas, 423 - Itaóca
+Rua 15 De Novembro, 722 - Itaóca
+Rua 15 De Novembro, 1094 - Itaóca
+Avenida Senador Carlos Jereissati, S/N - Serrinha
+Avenida Senador Carlos Jereissati, 949 - Aeroporto
+Avenida Senador Carlos Jereissati | Aeroporto Internacional Pinto Martins - Serrinha
+Avenida Senador Carlos Jereissati, 1400 - Serrinha
+Avenida Senador Carlos Jereissati, 1600 - Dias Macedo
+Avenida Senador Carlos Jereissati, 5000 - Dias Macedo
+Avenida Senador Carlos Jereissati, 2200 - Dias Macedo
+Avenida Alberto Craveiro | Atacadão - Dias Macedo
+Avenida Governador Raul Barbosa, 6979 - Aerolândia
+Avenida Governador Raul Barbosa, 567-589 - Aerolândia
+Avenida Governador Raul Barbosa, 465-505 - Aerolândia
+Avenida Governador Raul Barbosa, 5457 - Alto Da Balança
+Avenida Governador Raul Barbosa, 4100 - São João Do Tauape
+Avenida Governador Raul Barbosa, 3749 - São João Do Tauape
+Avenida Governador Raul Barbosa, S/N - São João Do Tauape
+Avenida Governador Raul Barbosa, 3053 - São João Do Tauape
+Avenida Desembargador Moreira | Assembleia Legislativa Do Estado Do Ceará - Dionísio Torres
+Avenida Desembargador Moreira, 2699 - Dionísio Torres
+Avenida Desembargador Moreira | Colégio Santo Inácio - Dionísio Torres
+Avenida Desembargador Moreira | Edifício Vanessa - Aldeota
+Avenida Desembargador Moreira, 1661 - Aldeota
+Avenida Desembargador Moreira | Praça Das Flores - Aldeota
+Avenida Santos Dumont | Shopping Center Um - Aldeota
+Avenida Santos Dumont, 3581 - Aldeota
+Avenida Santos Dumont, 3610 - Aldeota
+Avenida Santos Dumont | Condomínio Jardim Iracema - Aldeota
+Avenida Santos Dumont, 5458 - Cocó
+Rua Valdetário Mota | Edifício Ritz - Cocó
+Rua Bento Albuquerque, 351 - Papicu
+Avenida Almirante Henrique Sáboia | Parque Shopping - Cocó
+Terminal Papicu | Plataforma B
+
+
+
+
+(linha 027 volta sentido siqueira:) 
+
+
+Terminal Papicu | Plataforma B
+Outros horários: 14:29, 14:51
+
+Código 18
+Apenas embarque
+Próximas chegadas
+14:07
+Avenida Farias Brito, 179 - Varjota
+Avenida Dom Luís | Harmony Medical Center - Meireles
+Avenida Dom Luís, 705 - Meireles
+Avenida Desembargador Moreira | Shopping Aldeota - Aldeota
+Avenida Desembargador Moreira | Bradesco Seguros - Aldeota
+Avenida Desembargador Moreira | Equatorial Trade Center - Aldeota
+Avenida Desembargador Moreira | Praça Da Imprensa - Dionísio Torres
+Avenida Desembargador Moreira, 2650 - Dionísio Torres
+Avenida Desembargador Moreira | Edifício Santo Amaro Empresarial - Dionísio Torres
+Avenida Governador Raul Barbosa, 3034 - São João Do Tauape
+Avenida Governador Raul Barbosa, 3050-3344 - São João Do Tauape
+Avenida Governador Raul Barbosa, 3730-3790 - São João Do Tauape
+Avenida Governador Raul Barbosa, 4180 - São João Do Tauape
+Avenida Governador Raul Barbosa, 5482 - Alto Da Balança
+Avenida Governador Raul Barbosa, 5950 - Aerolândia
+Avenida Governador Raul Barbosa, 6624 - Aerolândia
+Avenida Governador Raul Barbosa, 6998 - Aerolândia
+Avenida Alberto Craveiro, 430 - Aeroporto
+Avenida Senador Carlos Jereissati, 691 - Aeroporto
+✈ Aeroporto Internacional Pinto Martins
+Avenida Senador Carlos Jereissati, S/N - Aeroporto
+Rua Três Marias, 50, Montese
+Rua Barão De Sobral | Grau Técnico- Montese
+Rua Barão De Sobral, 624 - Montese
+Rua Barão De Canindé, 1226 - Montese
+Rua Barão De Canindé | Buena Vista Montese - Itaoca
+Rua Barão De Canindé, 1646 - Itaoca
+Rua Barão De Canindé, 466 - Itaoca
+Rua Germano Franck, 380 - Parangaba
+Avenida Godofredo Maciel | Assaí Atacadista - Parangaba
+Avenida Godofredo Maciel, 522 - Parangaba
+Avenida Godofredo Maciel, 3512 - Parangaba
+Rua Primeiro De Janeiro, 900 - Parangaba
+Rua Primeiro De Janeiro | Praça 1º De Janeiro - Parangaba
+Rua Primeiro De Janeiro, 1070 - Parangaba
+Rua Dinamarca, 300 - Parangaba
+Rua Nereu Ramos, 924 - Parangaba
+Avenida General Osório De Paiva | Exceto (363/369) - Vila Peri
+Avenida General Osório De Paiva, 1872 - Vila Peri
+Avenida General Osório De Paiva | Atacadão - Vila Peri
+Avenida General Osório De Paiva | Macavi - Vila Peri
+Terminal Siqueira
+
+
+
+(Linha 030 sentido papicu)
+
+Terminal Siqueira
+
+Código 26
+Apenas embarque
+
+Avenida General Osório De Paiva | Paróquia São José - Vila Peri
+Avenida General Osório De Paiva, 2373-2399 - Vila Peri
+Avenida General Osório De Paiva, 2165 - Vila Peri
+Avenida General Osório De Paiva, 1921 - Vila Peri
+Avenida General Osório De Paiva, 1761 - Vila Peri
+Avenida General Osório De Paiva, 1524 - Parangaba
+Avenida General Osório De Paiva, 1293 - Parangaba
+Avenida General Osório De Paiva | Frotinha Da Parangaba - Parangaba
+Avenida General Osório De Paiva, 848 - Parangaba
+Avenida General Osório De Paiva, 427-499 - Parangaba
+Rua Sete De Setembro, 55 - Parangaba
+Avenida João Pessoa, 7025 - Parangaba
+Avenida João Pessoa, 6745 - Parangaba
+Avenida João Pessoa, 6301 - Montese
+Avenida João Pessoa, 5983 - Montese
+Avenida João Pessoa, 5823 - Montese
+Avenida João Pessoa | Imparh - Montese
+Avenida João Pessoa, 5286 - Montese
+Avenida João Pessoa | Cometa Supermercados - Damas
+Avenida João Pessoa, 4821 - Damas
+Avenida João Pessoa | Polo De Lazer Gustavo Braga - Damas
+Avenida João Pessoa, 4447 - Damas
+Avenida João Pessoa, 4149 - Damas
+Avenida João Pessoa, 3903 - Damas
+Avenida João Pessoa, 3619 - Damas
+Avenida Da Universidade, 3228 - Benfica
+Avenida Treze De Maio | Seletivo (011/029/030/389) - Benfica
+Avenida Treze De Maio | Praça João Gentil - Benfica
+Avenida Treze De Maio, 2102 - Benfica
+Avenida Treze De Maio | 23º Batalhão De Caçadores - Fátima
+Avenida Treze De Maio | Itaú - Fátima
+Avenida Treze De Maio, 955 - Fátima
+Avenida Treze De Maio | Paróquia Nossa Senhora De Fátima - Fátima
+Avenida Treze De Maio, 95 - Fátima
+Avenida Pontes Vieira | Empresa De Tecnologia Da Informação Do Ceará - São João Do Tauape
+Avenida Pontes Vieira, 460 - São João Do Tauape
+Avenida Pontes Vieira | Seletivo (029/030/075/755/823/855) - São João Do Tauape
+Avenida Pontes Vieira, 1214 - São João Do Tauape
+Avenida Pontes Vieira | Mercadinhos São Luiz - São João Do Tauape
+Avenida Pontes Vieira, 1700 - Dionísio Torres
+Avenida Pontes Vieira, 1970 - Dionísio Torres
+Avenida Desembargador Moreira | Assembleia Legislativa Do Estado Do Ceará - Dionísio Torres
+Avenida Desembargador Moreira, 2699 - Dionísio Torres
+Avenida Desembargador Moreira | Colégio Santo Inácio - Dionísio Torres
+Avenida Desembargador Moreira | Edifício Vanessa - Aldeota
+Avenida Desembargador Moreira, 1661 - Aldeota
+Avenida Desembargador Moreira | Praça Das Flores - Aldeota
+Avenida Santos Dumont | Shopping Center Um - Aldeota
+Avenida Santos Dumont, 3581 - Aldeota
+Avenida Santos Dumont, 3610 - Aldeota
+Avenida Santos Dumont | Condomínio Jardim Iracema - Aldeota
+Avenida Santos Dumont, 5458 - Cocó
+Rua Valdetário Mota | Edifício Ritz - Cocó
+Rua Bento Albuquerque, 351 - Papicu
+Avenida Almirante Henrique Sáboia | Parque Shopping - Cocó
+Terminal Papicu | Plataforma B
+
+(linha 030 sentido volta siqueira)
+
+Terminal Papicu | Plataforma B
+
+Código 18
+Apenas embarque
+Avenida Farias Brito, 179 - Varjota
+Avenida Dom Luís | Harmony Medical Center - Meireles
+Avenida Dom Luís, 705 - Meireles
+Avenida Desembargador Moreira | Shopping Aldeota - Aldeota
+Avenida Desembargador Moreira | Bradesco Seguros - Aldeota
+Avenida Desembargador Moreira | Hospital Geral Do Exército - Aldeota
+Avenida Desembargador Moreira | Shopping Romcy - Aldeota
+Avenida Desembargador Moreira | Equatorial Trade Center - Aldeota
+Avenida Desembargador Moreira | Praça Da Imprensa - Dionísio Torres
+Avenida Desembargador Moreira, 2650 - Dionísio Torres
+Avenida Desembargador Moreira | Edifício Santo Amaro Empresarial - Dionísio Torres
+Avenida Pontes Vieira, 2001 - Dionísio Torres
+Avenida Pontes Vieira, 1599 - Dionísio Torres
+Avenida Pontes Vieira, 1377 - Dionísio Torres
+Avenida Pontes Vieira | Ceará Motor - Joaquim Távora
+Avenida Pontes Vieira | Praça Joaquim Távora - Joaquim Távora
+Avenida Pontes Vieira | Parque Rio Branco - Joaquim Távora
+Avenida Treze De Maio, 74 - Fátima
+Avenida Treze De Maio | Praça Pio IX - Fátima
+Avenida Treze De Maio, 856 - Fátima
+Avenida Treze De Maio | Praça Dom José Tupinambá Da Frota - Fátima
+Avenida Treze De Maio | Praça Argentina Castelo Branco - Fátima
+Avenida Treze De Maio | Seletivo (012/029/030/703/755/855) - Benfica
+Rua Marechal Deodoro | Eefm Figueiredo Correia - Benfica
+Rua Juvenal Galeno | Ufc - Residência Universitária - Benfica
+Avenida Carapinima | Shopping Benfica (Seletivo Etufor) - Benfica
+Avenida Carapinima, 560 - Benfica
+Rua Minervino De Castro, 1617 - Rodolfo Teófilo
+Rua Pastor Samuel Munguba, S/N - Rodolfo Teófilo
+Avenida João Pessoa | Ct Ceará Sporting Clube - Damas
+Avenida João Pessoa, 3884 - Damas
+Avenida João Pessoa, 4136 - Damas
+Avenida João Pessoa, 4474 - Damas
+Avenida João Pessoa | Colégio Gustavo Braga - Damas
+Avenida João Pessoa, 5060 - Damas
+Avenida João Pessoa, 5412 - Bela Vista
+Avenida João Pessoa, 5585 - Bela Vista
+Avenida João Pessoa | Rafrow - Couto Fernandes
+Avenida Joao Pessoa, 6000 - Couto Fernandes
+Avenida João Pessoa | Seletivo (029/030/038/048/070/077/360/390) - Demócrito Rocha
+Avenida João Pessoa | Sesi - Parangaba
+Avenida General Osório De Paiva, 8 - Parangaba
+Avenida General Osório De Paiva | Eeep Joaquim Moreira De Sousa - Parangaba
+Avenida General Osório De Paiva | Ginásio - Parangaba
+Avenida General Osório De Paiva, 600 - Parangaba
+Avenida General Osório De Paiva, 796 - Parangaba
+Hospital Distrital Maria José Barroso De Oliveira - Parangaba
+Avenida General Osório De Paiva | Banco Do Brasil - Parangaba
+Avenida General Osório De Paiva, 1600 - Parangaba
+Avenida General Osório De Paiva | Exceto (363/369) - Vila Peri
+Avenida General Osório De Paiva, 1872 - Vila Peri
+Avenida General Osório De Paiva | Atacadão - Vila Peri
+Avenida General Osório De Paiva | Macavi - Vila Peri
+Terminal Siqueira
+
+
+(Linha 041 sentido parangaba )
+
+Terminal Papicu | Plataforma A
+
+Código 18
+Apenas embarque
+
+Avenida Engenheiro Santana Júnior, 1927 - Cocó
+Avenida Engenheiro Santana Júnior, 2828 - Cocó
+Avenida Washington Soares | Seletivo Etufor - Guararapes
+Avenida Washington Soares, 971 - Guararapes
+Avenida Washington Soares, 693 - Guararapes
+Avenida Washington Soares, 6183 - Guararapes
+Avenida Washington Soares | Unifor - Engenheiro Luciano Cavalcante
+Avenida Washington Soares | Buena Vista Open Mall - Engenheiro Luciano Cavalcante
+Avenida Washington Soares | Praça Das Lavadeiras - Engenheiro Luciano Cavalcante
+Avenida Washington Soares, 2382-2388 - Engenheiro Luciano Cavalcante
+Avenida Washington Soares, 2800 - Engenheiro Luciano Cavalcante
+Avenida Washington Soares, 2840-2956 - Engenheiro Luciano Cavalcante
+Avenida Washington Soares, 3802-3824 - Parque Manibura
+Avenida Oliveira Paiva, 2989 - Parque Manibura
+Avenida Oliveira Paiva, 2601 - Parque Manibura
+Avenida Oliveira Paiva, 2355 - Cambeba
+Avenida Oliveira Paiva, 2123 A - Parque Manibura
+Avenida Oliveira Paiva, 1735 - Parque Manibura
+Avenida Oliveira Paiva, 1393 - Cidade Dos Funcionários
+Avenida Oliveira Paiva, 1205 - Cidade Dos Funcionários
+Avenida Oliveira Paiva | Funcap - Cidade Dos Funcionários
+Avenida Oliveira Paiva | Praça Da Igreja Da Glória - Cidade Dos Funcionários
+Avenida Oliveira Paiva, 225 - Cidade Dos Funcionários
+Avenida Deputado Paulino Rocha, 50 - Cajazeiras
+Avenida Deputado Paulino Rocha, 560 - Cajazeiras
+Avenida Deputado Paulino Rocha, 438 - Cajazeiras
+Avenida Deputado Paulino Rocha, 874 | (Exceto - 613) - Cajazeiras
+Avenida Deputado Paulino Rocha, 1666 - Cajazeiras
+Avenida Deputado Paulino Rocha, 1840 - Cajazeiras
+Avenida Deputado Paulino Rocha, S/N - Boa Vista
+Avenida Deputado Paulino Rocha | Exceto 660 - Boa Vista
+Avenida Deputado Paulino Rocha | Arena Castelão - Boa Vista
+Avenida Doutor Silas Munguba, 3134 - Boa Vista
+Avenida Doutor Silas Munguba, 5697 - Boa Vista
+Avenida Doutor Silas Munguba, 6161 - Boa Vista
+Avenida Doutor Silas Munguba, 4997 - Dias Macedo
+Avenida Doutor Silas Munguba, 4813 - Serrinha
+Avenida Doutor Silas Munguba | Super Do Povo - Serrinha
+Avenida Doutor Silas Munguba | Areninha Serrinha - Serrinha
+Avenida Doutor Silas Munguba | Instituto Moreira De Sousa - Serrinha
+Avenida Doutor Silas Munguba, 3701-3799 - Serrinha
+Avenida Doutor Silas Munguba, 3541-3619 - Serrinha
+Avenida Doutor Silas Munguba, 3149 - Serrinha
+Avenida Doutor Silas Munguba, 2869-2953 - Serrinha
+Avenida Doutor Silas Munguba | Praça Da Cruz Grande - Serrinha
+Avenida Doutor Silas Munguba, 2333 - Serrinha
+Avenida Doutor Silas Munguba, 1357 - Parangaba
+Avenida Doutor Silas Munguba, 1151 - Parangaba
+Avenida Doutor Silas Munguba, 847 - Parangaba
+Avenida Doutor Silas Munguba | Red Mall Shopping - Parangaba
+Terminal Parangaba
+
+
+(Linha 041 sentido parangaba )
+
+Terminal Parangaba
+
+Código 22
+Apenas embarque
+
+Avenida Doutor Silas Munguba, 400 - Parangaba
+Avenida Doutor Silas Munguba, 524 - Itaperi
+Avenida Doutor Silas Munguba, 1130 - Itaperi
+Avenida Doutor Silas Munguba, 1476 - Itaperi
+Avenida Doutor Silas Munguba | Uece - Campus Do Itaperi - Itaperi
+Avenida Doutor Silas Munguba | Seletivo (Sentido Leste) - Itaperi
+Avenida Doutor Silas Munguba, 3128 - Itaperi
+Avenida Doutor Silas Munguba | Villa Mango Open Mall - Itaperi
+Avenida Doutor Silas Munguba | Edifício Silas Munguba - Itaperi
+Avenida Doutor Silas Munguba | Emeif Maria De Carvalho Martins - Itaperi
+Avenida Doutor Silas Munguba, 4582-4614 - Itaperi
+Avenida Doutor Silas Munguba | Pátio Passaré - Itaperi
+Avenida Doutor Silas Munguba, 5002 - Passaré
+Avenida Doutor Silas Munguba | Condomínio Anhembi - Passaré
+Avenida Doutor Silas Munguba, 5454 - Passaré
+Avenida Doutor Silas Munguba, 3221 - Passaré
+Avenida Deputado Paulino Rocha | Arena Castelão - Passaré
+Avenida Deputado Paulino Rocha, 2331 - Passaré
+Avenida Deputado Paulino Rocha, 2025 - Passaré
+Avenida Deputado Paulino Rocha, 1821 - Barroso
+Avenida Deputado Paulino Rocha, 1601 - Cajazeiras
+Avenida Deputado Paulino Rocha, 1330 - Cajazeiras
+Avenida Deputado Paulino Rocha | Condomínio Morada Dos Bosques - Cajazeiras
+Avenida Deputado Paulino Rocha, 255 - Cajazeiras
+Avenida Deputado Paulino Rocha | Centro Comercial Abigail - Cajazeiras
+Avenida Oliveira Paiva | Mercadinhos São Luiz - Cidade Dos Funcionários
+Avenida Oliveira Paiva | Eemti Walter De Sá Cavalcante - Cidade Dos Funcionários
+Avenida Oliveira Paiva, 922 - Cidade Dos Funcionários
+Avenida Oliveira Paiva, 1130 - Cidade Dos Funcionários
+Avenida Oliveira Paiva, 1301 - Cidade Dos Funcionários
+Avenida Oliveira Paiva, 1704 - Cidade Dos Funcionários
+Avenida Oliveira Paiva, 1940 - Cidade Dos Funcionários
+Avenida Oliveira Paiva, 557 - Cambeba
+Avenida Oliveira Paiva | Correios - Cambeba
+Avenida Oliveira Paiva, 2960 - Cambeba
+Rua Ministro Abner De Vasconcelos, 926 - Sapiranga
+Avenida Washington Soares | Shopping Via Sul - Sapiranga
+Avenida Washington Soares, 3939 - Sapiranga
+Avenida Washignton Soares, 3453 - Edson Queiroz
+Avenida Washington Soares | Honda Novaluz - Edson Queiroz
+Avenida Washington Soares, 2251 - Edson Queiroz
+Avenida Washington Soares, 1580 - Edson Queiroz
+Avenida Washington Soares | Fórum Clóvis Beviláqua - Edson Queiroz
+Avenida Washington Soares | Unifor - Edson Queiroz
+Avenida Washington Soares | Centro De Eventos Do Ceará - Edson Queiroz
+Avenida Washington Soares, 681 - Edson Queiroz
+Avenida Washington Soares | Shopping Iguatemi - Edson Queiroz
+Avenida Engenheiro Santana Júnior | Iguatemi Empresarial - Edson Queiroz
+Avenida Engenheiro Santana Júnior, 5000 - Cocó
+Avenida Engenheiro Santana Júnior | Pátio Cocó - Cocó
+Avenida Engenheiro Santana Júnior, 1915 - Cocó
+Rua Doutor Gilberto Studart, 352-426 - Cocó
+Rua Doutor Gilberto Studart | Edifício Minsk - Cocó
+Rua Júlio Azevedo, 1345 - Cocó
+Rua Júlio Azevedo, 1176 - Papicu
+Rua Professor Sila Ribeiro, 696 - Papicu
+Avenida Engenheiro Santana Júnior | Sam's Club - Papicu
+Terminal Papicu | Plataforma A
+
+
+(linha 051 GRANDE CIRCULAR I sentido papicu)
+
+Terminal Messejana
+
+
+Código 14
+Apenas embarque
+Rua Antônio Gadelha | Seletivo (Sentido Antônio Bezerra/Papicu/Centro) - Messejana
+Rua Eduardo Porto, 55 - Messejana
+Rua José Hipólito | Giga Shopping (Seletivo Etufor) - Messejana
+Rua José Hipólito | Nordeste Plaza Shopping - Messejana
+Rua Coronel Dionísio Alencar, S/N - Messejana
+Rua Coronel Dionísio Alencar | Eemti Professora Telina Barbosa Da Costa - Messejana
+Rua Coronel Dionísio Alencar | Drogasil - Messejana
+Rua Doutor Joaquim Bento, 675 - Messejana
+Rua José Pereira Barros, S/N - Guajeru
+Rua José Belchior, 539 - Guajeru
+Avenida Washington Soares, 8901 - Guajeru
+Avenida Washington Soares | Ypióca - Curió
+Avenida Washington Soares | Hospital Distrital Gonzaga Mota - Curió
+Avenida Washington Soares, 7269 - Messejana
+Avenida Washignton Soares, S/N - José De Alencar
+Avenida Washington Soares, S/N - José De Alencar
+Avenida Washington Soares, 6623 - José De Alencar
+Avenida Washington Soares, 5455 - José De Alencar
+Avenida Washington Soares, 5255 - José De Alencar
+Avenida Washignton Soares, 4895 - José De Alencar
+Avenida Washignton Soares | Acapulco Shopping - Sapiranga
+Avenida Washington Soares | Shopping Via Sul - Sapiranga
+Avenida Washington Soares, 3939 - Sapiranga
+Avenida Washignton Soares, 3453 - Edson Queiroz
+Avenida Washington Soares | Honda Novaluz - Edson Queiroz
+Avenida Washington Soares, 2251 - Edson Queiroz
+Avenida Washington Soares, 1580 - Edson Queiroz
+Avenida Washington Soares | Fórum Clóvis Beviláqua - Edson Queiroz
+Avenida Washington Soares | Unifor - Edson Queiroz
+Avenida Washington Soares | Centro De Eventos Do Ceará - Edson Queiroz
+Avenida Washington Soares, 681 - Edson Queiroz
+Avenida Washington Soares | Shopping Iguatemi - Edson Queiroz
+Avenida Engenheiro Santana Júnior | Iguatemi Empresarial - Edson Queiroz
+Avenida Engenheiro Santana Júnior, 5000 - Cocó
+Avenida Engenheiro Santana Júnior | Pátio Cocó - Cocó
+Avenida Engenheiro Santana Júnior, 1915 - Cocó
+Terminal Papicu | Plataforma B
+
+(linha 051 GRANDE CIRCULAR I sentido messejana)
+
+Terminal Siqueira
+Outros horários: 14:41, 14:56
+
+Código 26
+Próximas chegadas
+14:26
+Rua Plácido De Castro, S/N - Vila Peri
+Rua Antônio Costa Mendes, 1182 - Vila Peri
+Avenida Luiz Vieira, 345 - Parque São José
+Avenida Luiz Vieira | Exceto (362) - Parque São José
+Rua Cônego De Castro | Solares Shopping - Parque São José
+Rua Waldir Diogo, 941 - Novo Mondubim
+Rua Waldir Diogo, 695 - Novo Mondubim
+Rua Waldir Diogo, 445 - Novo Mondubim
+Rua Waldir Diogo, S/N - Novo Mondubim
+Rua Wenefrido Melo, S/N - Mondubim
+Rua Wenefrido Melo, S/N - Mondubim
+Avenida Presidente Costa E Silva | Água Iracema - Mondubim
+Avenida Presidente Costa E Silva, S/N - Mondubim
+Avenida Presidente Costa E Silva, S/N - Mondubim
+Avenida Presidente Costa E Silva, S/N - Mondubim
+Avenida Presidente Costa E Silva, S/N - Mondubim
+Avenida Presidente Costa E Silva, S/N - Prefeito José Walter
+Avenida Presidente Costa E Silva | Emeif Francisco Nunes Cavalcante - Prefeito José Walter
+Avenida Presidente Costa E Silva, S/N - Prefeito José Walter
+Avenida Presidente Costa E Silva, S/N - Prefeito José Walter
+Avenida Presidente Costa E Silva | Upa - Prefeito José Walter
+Avenida Presidente Costa E Silva | Chesf - Prefeito José Walter
+Avenida Presidente Costa E Silva, S/N - Prefeito José Walter
+Avenida Presidente Costa E Silva, S/N - Prefeito José Walter
+Avenida Presidente Costa E Silva, S/N - Jangurussu
+Avenida Presidente Costa E Silva, S/N - Jangurussu
+Avenida Jornalista Tomaz Coelho | Lagoa Do São Cristóvão - Jangurussu
+Avenida Jornalista Tomaz Coelho | Lagoa Do São Cristóvão - Jangurussu
+Avenida Jornalista Tomaz Coelho, 2235 - Jangurussu
+Avenida Jornalista Tomaz Coelho | Areninha Jornalista Tomaz Coelho - Jangurussu
+Avenida Jornalista Tomaz Coelho, S/N - Jangurussu
+Avenida Jornalista Tomaz Coelho | Center Box - Jangurussu
+Terminal Messejana
+
+(linha 051 GRANDE CIRCULAR I sentido terminal antonio bezerra)
+
+Terminal Papicu | Plataforma B
+
+Código 18
+Avenida Engenheiro Santana Júnior | Seletivo (051/055/069/841/920) - Papicu
+Avenida Engenheiro Santana Júnior | Seletivo (051,055,712,804,920) - Papicu
+Avenida Engenheiro Alberto Sá, 231 - Papicu
+Avenida Engenheiro Alberto Sá, 449 - Papicu
+Avenida Engenheiro Alberto Sá, 1000 - Papicu
+Avenida Engenheiro Alberto Sá | Paulino Do Frango - Papicu
+Avenida Luís Viêira, 911 - Vicente Pinzon
+Avenida Luís Viêira | La Maison Buffet - Vicente Pinzon
+Rua Renato Braga, 1701 - Praia Do Futuro I
+Rua Renato Braga, 280 - Praia Do Futuro I
+Rua Renato Braga, 636 - Praia Do Futuro I
+Avenida César Cals | Clube Dos Magistrados - Vicente Pinzon
+Avenida César Cals, 975 - Vicente Pinzon
+Avenida César Cals, 855 - Vicente Pinzon
+Avenida César Cals | Sos Refrigeração - Vicente Pinzon
+Avenida César Cals | Ed Mirela - Vicente Pinzon
+Avenida José Sabóia, 521-849 - Cais Do Porto
+Avenida José Sabóia, 101-165 - Cais Do Porto
+Avenida José Sabóia, 9-57 - Cais Do Porto
+Avenida Vicente De Castro, 5700 - Cais Do Porto
+Avenida Vicente De Castro | Moinho Dias Branco - Cais Do Porto
+Avenida Vicente De Castro | Iate Clube - Cais Do Porto
+Avenida Vicente De Castro, 4733 - Cais Do Porto
+Avenida Da Abolição, 4599 | Ubs Flávio Marcílio - Mucuripe
+Avenida Da Abolição | Igreja Nossa Senhora Da Saúde - Mucuripe
+Avenida Da Abolição, 3793 - Mucuripe
+Avenida Da Abolição, 3659 - Mucuripe
+Avenida Da Abolição | Instituto De Ciências Do Mar - Meireles
+Avenida Da Abolição | Clube Náutico Atlético Cearense - Meireles
+Avenida Da Abolição, 2456 - Meireles
+Avenida Da Abolição, 2011-2017 - Meireles
+Avenida Historiador Raimundo Girão | Exceto (077/099) - Meireles
+Avenida Historiador Raimundo Girão | Aterro Da Praia De Iracema - Meireles
+Avenida Historiador Raimundo Girão | Portal Da Praia Hotel - Praia De Iracema
+Avenida Almirante Barroso | Carppa Hotel - Praia De Iracema
+Avenida Almirante Barroso, 501 - Praia De Iracema
+Avenida Pessoa Anta | Controladoria Geral De Disciplina Dos Órgãos De Segurança Pública - Centro
+Rua Adolfo Caminha, 217 - Centro
+Avenida Presidente Castelo Branco | Igreja De Santa Edwirges - Moura Brasil
+Avenida Presidente Castelo Branco | Núcleo De Busca E Salvamento Dos Bombeiros - Moura Brasil
+Avenida Presidente Castelo Branco, 1114-1332 - Moura Brasil
+Avenida Presidente Castelo Branco, 1550-1618 - Moura Brasil
+Avenida Leste Oeste, 1864 - Jacarecanga
+Avenida Presidente Castelo Branco, 2108 - Jacarecanga
+Avenida Presidente Castelo Branco, 2426 - Pirambu
+Avenida Presidente Castelo Branco, 2810 - Pirambu
+Avenida Presidente Castelo Branco, 2992 - Pirambu
+Avenida Presidente Castelo Branco | Eefm Governador Flávio Marcílio - Pirambu
+Avenida Presidente Castelo Branco, 3312 - Cristo Redentor
+Avenida Presidente Castelo Branco, 3444 - Cristo Redentor
+Avenida Presidente Castelo Branco, 3704 - Cristo Redentor
+Avenida Presidente Castelo Branco, 3970 - Cristo Redentor
+Avenida Presidente Castelo Branco | Igreja Nossa Senhora Aparecida - Cristo Redentor
+Avenida Presidente Castelo Branco, 4385 - Barra Do Ceará
+Avenida Presidente Castelo Branco, 4862 - Barra Do Ceará
+Avenida Presidente Castelo Branco | Escola Municipal Rachel De Queiroz - Barra Do Ceará
+Avenida Presidente Castelo Branco | Escola Estado De Alagoas - Barra Do Ceará
+Avenida Presidente Castelo Branco, 5478 - Barra Do Ceará
+Avenida Presidente Castelo Branco, 5738 - Barra Do Ceará
+Avenida Presidente Castelo Branco, 5974 - Barra Do Ceará
+Avenida Presidente Castelo Branco, 6180-6258 - Barra Do Ceará
+Avenida Radialista José Lima Verde | Cuca Barra - Barra Do Ceará
+Avenida José Lima Verde, 1180 - Barra Do Ceará
+Avenida Coronel Carvalho, 250 - Vila Velha
+Avenida Coronel Carvalho, 554 - Vila Velha
+Avenida Coronel Carvalho, 642 - Vila Velha
+Avenida Coronel Carvalho, 990 - Vila Velha
+Avenida Coronel Carvalho, 1350 - Vila Velha
+Avenida Coronel Carvalho, 1660 - Vila Velha
+Avenida Coronel Carvalho, 1988 - Vila Velha
+Avenida Coronel Carvalho, 2208 - Jardim Guanabara
+Avenida Coronel Carvalho, 2312 - Jardim Guanabara
+Avenida Coronel Carvalho, 2570 - Jardim Guanabara
+Avenida Coronel Carvalho, 2672-2720 - Jardim Guanabara
+Avenida Coronel Carvalho, 2882 - Jardim Guanabara
+Avenida Coronel Carvalho, S/N - Olavo Oliveira
+Rua Demétrio Menezes | Guararapes Confecções - Antônio Bezerra
+Rua Demétrio Menezes, S/N - Antônio Bezerra
+Terminal Antônio Bezerra
+
+
+(linha 051 GRANDE CIRCULAR I sentido terminal siqueira)
+
+erminal Antônio Bezerra
+
+Código 16
+Apenas embarque
+Rua Doutor Catunda Gondim, S/N - Antônio Bezerra
+Rua Coronel Matos Dourado | Residencial Matos Dourado - Antônio Bezerra
+Rua Coronel Matos Dourado, S/N - Dom Lustosa
+Rua Coronel Matos Dourado | Eeep Julia Giffoni - Dom Lustosa
+Rua Coronel Matos Dourado | Supermercado Cometa - Dom Lustosa
+Rua Coronel Matos Dourado | Cuca Pici - Dom Lustosa
+Rua Coronel Matos Dourado | Exceto (225) - Dom Lustosa
+Rua Coronel Matos Dourado, 504 - Dom Lustosa
+Rua Coronel Matos Dourado, 680 - Dom Lustosa
+Rua Vitória, 934 - Henrique Jorge
+Rua Vitória, S/N - Henrique Jorge
+Rua Vitória, S/N - João XXIII
+Rua Vitória, 1722 - João XXIII
+Rua Vitória, S/N - João XXIII
+Rua Diogo Correia, 305 - João XXIII
+Rua Diogo Correia, S/N - João XXIII
+Rua Verbena, S/N - Bonsucesso
+Rua Verbena, 458 - Bonsucesso
+Rua Verbena, S/N - Bonsucesso
+Rua Verbena, 1060 - Bonsucesso
+Rua Verbena, S/N - Bonsucesso
+Rua Verbena, S/N - Bonsucesso
+Terminal Siqueira
+
+
+
+
+
+

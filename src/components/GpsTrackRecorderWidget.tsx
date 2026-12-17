@@ -9,7 +9,6 @@ import {
   Trash2,
   CheckCircle,
   Navigation,
-  Sparkles,
   ChevronUp,
   ChevronDown,
   PlusCircle,
@@ -21,6 +20,7 @@ import { CreateLineFromGpsModal } from './CreateLineFromGpsModal';
 
 interface GpsTrackRecorderWidgetProps {
   currentLine?: BusLine | null;
+  currentDirection?: 'ida' | 'volta';
   allLines: BusLine[];
   onLineUpdated?: (updatedLine: BusLine) => void;
   onLineCreated?: (newLine: BusLine) => void;
@@ -31,6 +31,7 @@ interface GpsTrackRecorderWidgetProps {
 
 export const GpsTrackRecorderWidget: React.FC<GpsTrackRecorderWidgetProps> = ({
   currentLine,
+  currentDirection = 'ida',
   allLines,
   onLineUpdated,
   onLineCreated,
@@ -62,14 +63,13 @@ export const GpsTrackRecorderWidget: React.FC<GpsTrackRecorderWidgetProps> = ({
   const [showCreateNewModal, setShowCreateNewModal] = useState(false);
   const [createTrackSnapshot, setCreateTrackSnapshot] = useState<RecordedGpsTrack | null>(null);
   const [targetLineId, setTargetLineId] = useState<string>(currentLine?.id || allLines[0]?.id || '');
-  const [targetDirection, setTargetDirection] = useState<'ida' | 'volta'>('ida');
-  const [snapToStreets, setSnapToStreets] = useState(true);
-  const [importMarkedStops, setImportMarkedStops] = useState(true);
+  const [targetDirection, setTargetDirection] = useState<'ida' | 'volta'>(currentDirection);
+  const [importMarkedStops, setImportMarkedStops] = useState(false);
   const [isCopying, setIsCopying] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [feedback, setFeedback] = useState<{ text: string; isError?: boolean } | null>(null);
 
-  // Keep targetLineId in sync if currentLine or allLines changes
+  // Keep targetLineId and targetDirection in sync with open line when modal is closed
   useEffect(() => {
     if (currentLine?.id) {
       setTargetLineId(currentLine.id);
@@ -77,6 +77,12 @@ export const GpsTrackRecorderWidget: React.FC<GpsTrackRecorderWidgetProps> = ({
       setTargetLineId(allLines[0].id);
     }
   }, [currentLine?.id, allLines, targetLineId]);
+
+  useEffect(() => {
+    if (!showCopyModal) {
+      setTargetDirection(currentDirection);
+    }
+  }, [currentDirection, showCopyModal]);
 
   // Feed simulator coordinates to recorder ONLY if user is actively running test simulation
   useEffect(() => {
@@ -112,13 +118,19 @@ export const GpsTrackRecorderWidget: React.FC<GpsTrackRecorderWidgetProps> = ({
 
   const handleOpenCopyModal = () => {
     if (points.length < 2) {
-      showFeedback('Grave pelo menos 2 pontos GPS antes de copiar o trajeto.', true);
+      showFeedback('Grave pelo menos 2 pontos GPS antes de atualizar a linha.', true);
       return;
     }
     if (allLines.length === 0) {
       handleOpenCreateNewModal();
       return;
     }
+    if (currentLine?.id) {
+      setTargetLineId(currentLine.id);
+    }
+    setTargetDirection(currentDirection);
+    // Only pre-check stop replacement if user actively marked 3+ stops along the ride
+    setImportMarkedStops(markedStops.length >= 3);
     setShowCopyModal(true);
   };
 
@@ -144,11 +156,13 @@ export const GpsTrackRecorderWidget: React.FC<GpsTrackRecorderWidgetProps> = ({
     setIsCopying(true);
     try {
       const res = await copyToLine(targetLineId, targetDirection, {
-        snapToStreets,
         importMarkedStops,
       });
 
       if (res.success && res.updatedLine) {
+        if (isRecording) {
+          stopRecording();
+        }
         showFeedback(res.message);
         if (onLineUpdated) {
           onLineUpdated(res.updatedLine);
@@ -305,22 +319,43 @@ export const GpsTrackRecorderWidget: React.FC<GpsTrackRecorderWidgetProps> = ({
 
                   {points.length >= 2 && (
                     <>
-                      <button
-                        onClick={handleOpenCreateNewModal}
-                        className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-2 shadow-md transition"
-                      >
-                        <PlusCircle className="w-4 h-4" />
-                        <span>Criar Nova Linha com Trajeto</span>
-                      </button>
+                      {currentLine && allLines.length > 0 ? (
+                        <>
+                          <button
+                            onClick={handleOpenCopyModal}
+                            className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-2 shadow-md transition"
+                          >
+                            <Copy className="w-4 h-4" />
+                            <span>Atualizar Linha {currentLine.code} ({currentDirection.toUpperCase()})</span>
+                          </button>
+                          <button
+                            onClick={handleOpenCreateNewModal}
+                            className="w-full py-1.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition"
+                          >
+                            <PlusCircle className="w-3.5 h-3.5" />
+                            <span>Criar Nova Linha com Trajeto</span>
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            onClick={handleOpenCreateNewModal}
+                            className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-2 shadow-md transition"
+                          >
+                            <PlusCircle className="w-4 h-4" />
+                            <span>Criar Nova Linha com Trajeto</span>
+                          </button>
 
-                      {allLines.length > 0 && (
-                        <button
-                          onClick={handleOpenCopyModal}
-                          className="w-full py-1.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition"
-                        >
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>Copiar para Linha Existente...</span>
-                        </button>
+                          {allLines.length > 0 && (
+                            <button
+                              onClick={handleOpenCopyModal}
+                              className="w-full py-1.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition"
+                            >
+                              <Copy className="w-3.5 h-3.5" />
+                              <span>Atualizar Linha Existente...</span>
+                            </button>
+                          )}
+                        </>
                       )}
                     </>
                   )}
@@ -355,22 +390,43 @@ export const GpsTrackRecorderWidget: React.FC<GpsTrackRecorderWidgetProps> = ({
                     </button>
                   </div>
 
-                  <button
-                    onClick={handleOpenCreateNewModal}
-                    className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-2 shadow-md transition"
-                  >
-                    <PlusCircle className="w-4 h-4" />
-                    <span>Criar Nova Linha com este Trajeto</span>
-                  </button>
+                  {currentLine && allLines.length > 0 ? (
+                    <>
+                      <button
+                        onClick={handleOpenCopyModal}
+                        className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-2 shadow-md transition"
+                      >
+                        <Copy className="w-4 h-4" />
+                        <span>Atualizar Linha {currentLine.code} ({currentDirection.toUpperCase()})</span>
+                      </button>
+                      <button
+                        onClick={handleOpenCreateNewModal}
+                        className="w-full py-1.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition"
+                      >
+                        <PlusCircle className="w-3.5 h-3.5" />
+                        <span>Criar Nova Linha com este Trajeto</span>
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        onClick={handleOpenCreateNewModal}
+                        className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-2 shadow-md transition"
+                      >
+                        <PlusCircle className="w-4 h-4" />
+                        <span>Criar Nova Linha com este Trajeto</span>
+                      </button>
 
-                  {allLines.length > 0 && (
-                    <button
-                      onClick={handleOpenCopyModal}
-                      className="w-full py-1.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Copiar para Linha Existente...</span>
-                    </button>
+                      {allLines.length > 0 && (
+                        <button
+                          onClick={handleOpenCopyModal}
+                          className="w-full py-1.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Atualizar Linha Existente...</span>
+                        </button>
+                      )}
+                    </>
                   )}
 
                   <div className="flex items-center justify-between pt-1 text-[11px]">
@@ -527,26 +583,8 @@ export const GpsTrackRecorderWidget: React.FC<GpsTrackRecorderWidgetProps> = ({
 
             {/* Options */}
             <div className="space-y-2 pt-1 text-xs">
-              <label className="flex items-start gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={snapToStreets}
-                  onChange={(e) => setSnapToStreets(e.target.checked)}
-                  className="rounded-sm bg-slate-950 border-slate-700 text-purple-600 focus:ring-0 mt-0.5"
-                />
-                <div>
-                  <span className="font-semibold text-slate-200 flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-                    Calibrar e ajustar percurso 100% nas ruas reais (OSRM)
-                  </span>
-                  <span className="text-[10px] text-slate-400 block">
-                    Garante que o traçado siga o asfalto das curvas perfeitamente sem cortes.
-                  </span>
-                </div>
-              </label>
-
-              {markedStops.length > 0 && (
-                <label className="flex items-start gap-2 cursor-pointer">
+              {markedStops.length > 0 ? (
+                <label className="flex items-start gap-2 cursor-pointer p-2.5 rounded-xl bg-slate-950 border border-slate-800">
                   <input
                     type="checkbox"
                     checked={importMarkedStops}
@@ -555,13 +593,17 @@ export const GpsTrackRecorderWidget: React.FC<GpsTrackRecorderWidgetProps> = ({
                   />
                   <div>
                     <span className="font-semibold text-slate-200">
-                      Importar as {markedStops.length} paradas marcadas
+                      Substituir paradas atuais pelas {markedStops.length} marcadas no GPS
                     </span>
                     <span className="text-[10px] text-slate-400 block">
-                      Substitui a lista de paradas deste sentido pelas registradas pelo GPS.
+                      Se desmarcado, apenas o desenho do trajeto nas ruas será atualizado e as paradas cadastradas continuam salvas.
                     </span>
                   </div>
                 </label>
+              ) : (
+                <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400">
+                  Apenas o traçado nas ruas deste sentido será atualizado. As paradas já cadastradas da linha serão mantidas.
+                </div>
               )}
             </div>
 
@@ -581,7 +623,7 @@ export const GpsTrackRecorderWidget: React.FC<GpsTrackRecorderWidgetProps> = ({
                 className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white text-xs font-black flex items-center gap-1.5 shadow-lg shadow-purple-950/40 transition"
               >
                 {isCopying ? (
-                  <span>Copiando e Calibrando...</span>
+                  <span>Copiando...</span>
                 ) : (
                   <>
                     <CheckCircle className="w-4 h-4" />

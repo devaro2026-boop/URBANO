@@ -1,9 +1,12 @@
 import { BusLine, BusVehicle, IncidentReport, ActiveTrip, RecordedGpsTrack } from '../types/bus';
 import { FORTALEZA_TERMINALS } from '../data/fortalezaTerminals';
+import { PHOTO_FORTALEZA_LINES } from '../data/photoFortalezaLines';
 import { TursoService } from './tursoService';
 
 const STORAGE_KEYS = {
   LINES: 'tu_bus_lines_v1',
+  PHOTO_SEED_FLAG: 'tu_photo_35_seeded_v5',
+  LEGACY_PHOTO_SEED_FLAG: 'tu_photo_35_seeded_v4',
   VEHICLES: 'tu_bus_vehicles_v1',
   INCIDENTS: 'tu_incidents_v1',
   ACTIVE_TRIP: 'tu_active_trip_v1',
@@ -43,7 +46,7 @@ export const StorageService = {
         localStorage.setItem(STORAGE_KEYS.LINES, JSON.stringify(remoteLines));
         window.dispatchEvent(new CustomEvent('vfc_lines_updated'));
       } else if (localLines.length > 0) {
-        await TursoService.syncRelationalData(localLines, this.getVehicles(), FORTALEZA_TERMINALS);
+        await TursoService.set(STORAGE_KEYS.LINES, localLines);
       }
 
       const remoteVehicles = await TursoService.get(STORAGE_KEYS.VEHICLES);
@@ -65,14 +68,40 @@ export const StorageService = {
       }
 
       const raw = localStorage.getItem(STORAGE_KEYS.LINES);
-      if (!raw) {
-        return [];
+      const parsed: BusLine[] = raw ? JSON.parse(raw) : [];
+      const existing = Array.isArray(parsed) ? parsed : [];
+
+      if (!localStorage.getItem(STORAGE_KEYS.PHOTO_SEED_FLAG)) {
+        const hadLegacySeed = localStorage.getItem(STORAGE_KEYS.LEGACY_PHOTO_SEED_FLAG) === 'true';
+        // If the user explicitly clicked "Deixar em Branco" after v1 was seeded, preserve empty list
+        if (hadLegacySeed && raw !== null && existing.length === 0) {
+          localStorage.setItem(STORAGE_KEYS.PHOTO_SEED_FLAG, 'true');
+          localStorage.removeItem(STORAGE_KEYS.LEGACY_PHOTO_SEED_FLAG);
+          return [];
+        }
+        const photoCodes = new Set(PHOTO_FORTALEZA_LINES.map((l) => l.code));
+        const customLines = existing.filter((l) => !photoCodes.has(l.code));
+        const seeded = [...customLines, ...PHOTO_FORTALEZA_LINES];
+        localStorage.setItem(STORAGE_KEYS.LINES, JSON.stringify(seeded));
+        localStorage.setItem(STORAGE_KEYS.PHOTO_SEED_FLAG, 'true');
+        localStorage.removeItem(STORAGE_KEYS.LEGACY_PHOTO_SEED_FLAG);
+        return seeded;
       }
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
+
+      return existing;
     } catch {
       return [];
     }
+  },
+
+  restorePhotoLines(): BusLine[] {
+    const existing = this.getLines();
+    const photoCodes = new Set(PHOTO_FORTALEZA_LINES.map((l) => l.code));
+    const customLines = existing.filter((l) => !photoCodes.has(l.code));
+    const merged = [...customLines, ...PHOTO_FORTALEZA_LINES];
+    localStorage.setItem(STORAGE_KEYS.PHOTO_SEED_FLAG, 'true');
+    this.saveLines(merged);
+    return merged;
   },
 
   saveLines(lines: BusLine[]): void {
@@ -234,6 +263,7 @@ export const StorageService = {
   },
 
   resetToDefaults(): void {
+    localStorage.setItem(STORAGE_KEYS.PHOTO_SEED_FLAG, 'true');
     this.saveLines([]);
     this.saveVehicles([]);
     localStorage.removeItem(STORAGE_KEYS.INCIDENTS);

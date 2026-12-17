@@ -59298,7 +59298,7 @@ const GENERATED_PHOTO_LINES: BusLine[] = [
     "id": "line-323",
     "code": "323",
     "name": "João XXIII / Lagoa",
-    "origin": "João XXIII (Rua Boa Vista)",
+    "origin": "Início/Final De Linha | Seletivo (320/323) - João XXIII",
     "destination": "Terminal Lagoa",
     "category": "Alimentadora",
     "color": "#15803d",
@@ -59307,22 +59307,24 @@ const GENERATED_PHOTO_LINES: BusLine[] = [
     "operatingDays": "Todos os dias",
     "activePrefix": "02553",
     "streetListIda": [
-      "Rua Boa Vista (João XXIII)",
-      "Rua Prof. Heribaldo Costa",
-      "Rua Cacilda Becker",
-      "Rua Júlio Braga",
-      "Rua Melo de Oliveira",
-      "Rua Perdigão de Oliveira",
-      "Av. Augusto dos Anjos",
+      "Início/Final de Linha | Seletivo (320/323) - João XXIII",
+      "Rua Brigadeiro Torres (João XXIII)",
+      "Rua Araripe Macêdo (Jóquei Clube)",
+      "Rua Melo de Oliveira (Caixa Econômica Federal)",
+      "Rua Perdigão de Oliveira (Jóquei Clube)",
+      "Avenida Augusto dos Anjos (Parangaba)",
       "Terminal Lagoa"
     ],
     "streetListVolta": [
       "Terminal Lagoa",
-      "Av. Augusto dos Anjos",
-      "Rua Perdigão de Oliveira",
-      "Rua Júlio Braga",
-      "Rua Cacilda Becker",
-      "Rua Boa Vista (João XXIII)"
+      "Avenida Augusto dos Anjos (Condomínio Encanto Parangaba)",
+      "Rua Perdigão de Oliveira (Eco Ponto)",
+      "Rua Melo de Oliveira (Colégio Lima Nogueira)",
+      "Rua Júlio Braga (João XXIII)",
+      "Rua Cacilda Becker (Center Box)",
+      "Rua Professor Heribaldo Costa",
+      "Rua Boa Vista (João XXIII)",
+      "Início/Final de Linha | Seletivo (320/323) - João XXIII"
     ],
     "maneuversIda": [
       {
@@ -59335,62 +59337,14 @@ const GENERATED_PHOTO_LINES: BusLine[] = [
       },
       {
         "id": "m-323-i-2",
-        "instruction": "Vire à esquerda na Rua Vitória",
-        "streetName": "Rua Vitória",
+        "instruction": "Vire à esquerda na Rua Professor Heribaldo Costa",
+        "streetName": "Rua Professor Heribaldo Costa",
         "turnType": "turn-left",
-        "lat": -3.76718,
-        "lng": -38.5896
+        "lat": -3.76801,
+        "lng": -38.588
       },
       {
         "id": "m-323-i-3",
-        "instruction": "Siga pela Rua Diogo Correia",
-        "streetName": "Rua Diogo Correia",
-        "turnType": "straight",
-        "lat": -3.76992,
-        "lng": -38.59063
-      },
-      {
-        "id": "m-323-i-4",
-        "instruction": "Vire à esquerda na Rua José Gaspar",
-        "streetName": "Rua José Gaspar",
-        "turnType": "turn-left",
-        "lat": -3.77354,
-        "lng": -38.58883
-      },
-      {
-        "id": "m-323-i-5",
-        "instruction": "Vire à esquerda na Rua Cacilda Becker",
-        "streetName": "Rua Cacilda Becker",
-        "turnType": "turn-left",
-        "lat": -3.77324,
-        "lng": -38.58821
-      },
-      {
-        "id": "m-323-i-6",
-        "instruction": "Chegada em Terminal Lagoa",
-        "streetName": "Terminal Lagoa",
-        "turnType": "terminal",
-        "lat": -3.77312,
-        "lng": -38.58827
-      },
-      {
-        "id": "m-323-i-7",
-        "instruction": "Saia pela Rua Cacilda Becker",
-        "streetName": "Rua Cacilda Becker",
-        "turnType": "straight",
-        "lat": -3.77312,
-        "lng": -38.58827
-      },
-      {
-        "id": "m-323-i-8",
-        "instruction": "Vire à direita na Rua Professor Heribaldo Costa",
-        "streetName": "Rua Professor Heribaldo Costa",
-        "turnType": "turn-right",
-        "lat": -3.77077,
-        "lng": -38.58943
-      },
-      {
-        "id": "m-323-i-9",
         "instruction": "Vire à direita na Rua Porto Velho",
         "streetName": "Rua Porto Velho",
         "turnType": "turn-right",
@@ -59398,39 +59352,71 @@ const GENERATED_PHOTO_LINES: BusLine[] = [
         "lng": -38.58699
       },
       {
-        "id": "m-323-i-11",
+        "id": "m-323-i-4",
+        "instruction": "Vire à direita na Rua Brigadeiro Torres",
+        "streetName": "Rua Brigadeiro Torres",
+        "turnType": "turn-right",
+        "lat": -3.7689,
+        "lng": -38.58161
+      },
+      {
+        "id": "m-323-i-5",
+        "instruction": "Vire à esquerda na Rua Araripe Macedo",
+        "streetName": "Rua Araripe Macedo",
+        "turnType": "turn-left",
+        "lat": -3.77023,
+        "lng": -38.58231
+      },
+      {
+        "id": "m-323-i-6",
+        "instruction": "Vire à direita na Rua Melo Oliveira",
+        "streetName": "Rua Melo Oliveira",
+        "turnType": "turn-right",
+        "lat": -3.7721,
+        "lng": -38.57801
+      },
+      {
+        "id": "m-323-i-7",
+        "instruction": "Vire à esquerda na Rua Visconde de Cauípe",
+        "streetName": "Rua Visconde de Cauípe",
+        "turnType": "turn-left",
+        "lat": -3.7752,
+        "lng": -38.57959
+      },
+      {
+        "id": "m-323-i-8",
+        "instruction": "Vire à esquerda na Rua Silveira Filho",
+        "streetName": "Rua Silveira Filho",
+        "turnType": "turn-left",
+        "lat": -3.77561,
+        "lng": -38.57878
+      },
+      {
+        "id": "m-323-i-9",
+        "instruction": "Vire à direita na Rua Perdigão de Oliveira",
+        "streetName": "Rua Perdigão de Oliveira",
+        "turnType": "turn-right",
+        "lat": -3.77468,
+        "lng": -38.57831
+      },
+      {
+        "id": "m-323-i-10",
         "instruction": "Vire à esquerda na Avenida Augusto dos Anjos",
         "streetName": "Avenida Augusto dos Anjos",
         "turnType": "turn-left",
-        "lat": -3.77348,
-        "lng": -38.57321
+        "lat": -3.77513,
+        "lng": -38.57472
       },
       {
-        "id": "m-323-i-12",
-        "instruction": "Chegada em Terminal Lagoa",
-        "streetName": "Terminal Lagoa",
-        "turnType": "terminal",
-        "lat": -3.77089,
-        "lng": -38.57077
-      },
-      {
-        "id": "m-323-i-13",
-        "instruction": "Saia pela Avenida Augusto dos Anjos",
-        "streetName": "Avenida Augusto dos Anjos",
-        "turnType": "turn-left",
-        "lat": -3.77089,
-        "lng": -38.57077
-      },
-      {
-        "id": "m-323-i-14",
-        "instruction": "Vire à direita",
+        "id": "m-323-i-11",
+        "instruction": "Vire à direita na Via Principal",
         "streetName": "Via Principal",
         "turnType": "turn-right",
         "lat": -3.77077,
         "lng": -38.5707
       },
       {
-        "id": "m-323-i-15",
+        "id": "m-323-i-12",
         "instruction": "Chegada em Terminal Lagoa",
         "streetName": "Terminal Lagoa",
         "turnType": "terminal",
@@ -59441,9 +59427,9 @@ const GENERATED_PHOTO_LINES: BusLine[] = [
     "maneuversVolta": [
       {
         "id": "m-323-v-1",
-        "instruction": "Inicie em direção a João XXIII (Rua Boa Vista)",
+        "instruction": "Saia pela Via Principal",
         "streetName": "Via Principal",
-        "turnType": "turn-right",
+        "turnType": "straight",
         "lat": -3.77107,
         "lng": -38.57041
       },
@@ -59457,30 +59443,62 @@ const GENERATED_PHOTO_LINES: BusLine[] = [
       },
       {
         "id": "m-323-v-3",
-        "instruction": "Chegada em João XXIII (Rua Boa Vista)",
-        "streetName": "João XXIII (Rua Boa Vista)",
-        "turnType": "terminal",
-        "lat": -3.77089,
-        "lng": -38.57077
+        "instruction": "Vire à direita na Rua Perdigão de Oliveira",
+        "streetName": "Rua Perdigão de Oliveira",
+        "turnType": "turn-right",
+        "lat": -3.77513,
+        "lng": -38.57472
       },
       {
         "id": "m-323-v-4",
-        "instruction": "Saia pela Avenida Augusto dos Anjos",
-        "streetName": "Avenida Augusto dos Anjos",
+        "instruction": "Vire à direita na Rua Ribeiro Júnior",
+        "streetName": "Rua Ribeiro Júnior",
         "turnType": "turn-right",
-        "lat": -3.77089,
-        "lng": -38.57077
+        "lat": -3.77485,
+        "lng": -38.57668
       },
       {
         "id": "m-323-v-5",
-        "instruction": "Vire à direita na Rua Júlio Braga",
-        "streetName": "Rua Júlio Braga",
-        "turnType": "turn-right",
-        "lat": -3.77678,
-        "lng": -38.5762
+        "instruction": "Vire à esquerda na Rua Desembargador Gomes Parente",
+        "streetName": "Rua Desembargador Gomes Parente",
+        "turnType": "turn-left",
+        "lat": -3.77406,
+        "lng": -38.57661
       },
       {
         "id": "m-323-v-6",
+        "instruction": "Vire à esquerda na Rua Desembargador Félix Cândido",
+        "streetName": "Rua Desembargador Félix Cândido",
+        "turnType": "turn-left",
+        "lat": -3.77296,
+        "lng": -38.57946
+      },
+      {
+        "id": "m-323-v-7",
+        "instruction": "Vire à direita na Rua Perdigão de Oliveira",
+        "streetName": "Rua Perdigão de Oliveira",
+        "turnType": "turn-right",
+        "lat": -3.77386,
+        "lng": -38.57993
+      },
+      {
+        "id": "m-323-v-8",
+        "instruction": "Vire à esquerda na Avenida Lineu Machado",
+        "streetName": "Avenida Lineu Machado",
+        "turnType": "turn-left",
+        "lat": -3.77345,
+        "lng": -38.58075
+      },
+      {
+        "id": "m-323-v-9",
+        "instruction": "Vire à direita na Rua Júlio Braga",
+        "streetName": "Rua Júlio Braga",
+        "turnType": "turn-right",
+        "lat": -3.7753,
+        "lng": -38.58183
+      },
+      {
+        "id": "m-323-v-10",
         "instruction": "Vire à direita na Rua Cacilda Becker",
         "streetName": "Rua Cacilda Becker",
         "turnType": "turn-right",
@@ -59488,23 +59506,7 @@ const GENERATED_PHOTO_LINES: BusLine[] = [
         "lng": -38.58782
       },
       {
-        "id": "m-323-v-7",
-        "instruction": "Chegada em João XXIII (Rua Boa Vista)",
-        "streetName": "João XXIII (Rua Boa Vista)",
-        "turnType": "terminal",
-        "lat": -3.77312,
-        "lng": -38.58827
-      },
-      {
-        "id": "m-323-v-8",
-        "instruction": "Saia pela Rua Cacilda Becker",
-        "streetName": "Rua Cacilda Becker",
-        "turnType": "straight",
-        "lat": -3.77312,
-        "lng": -38.58827
-      },
-      {
-        "id": "m-323-v-9",
+        "id": "m-323-v-11",
         "instruction": "Vire à direita na Rua Professor Heribaldo Costa",
         "streetName": "Rua Professor Heribaldo Costa",
         "turnType": "turn-right",
@@ -59512,17 +59514,49 @@ const GENERATED_PHOTO_LINES: BusLine[] = [
         "lng": -38.58946
       },
       {
-        "id": "m-323-v-10",
+        "id": "m-323-v-12",
+        "instruction": "Vire à esquerda na Rua Chuí",
+        "streetName": "Rua Chuí",
+        "turnType": "turn-left",
+        "lat": -3.76897,
+        "lng": -38.58858
+      },
+      {
+        "id": "m-323-v-13",
+        "instruction": "Vire à esquerda na Rua Vitória",
+        "streetName": "Rua Vitória",
+        "turnType": "turn-left",
+        "lat": -3.76816,
+        "lng": -38.59011
+      },
+      {
+        "id": "m-323-v-14",
+        "instruction": "Vire à esquerda na Travessa Rio de Janeiro",
+        "streetName": "Travessa Rio de Janeiro",
+        "turnType": "turn-left",
+        "lat": -3.76882,
+        "lng": -38.59038
+      },
+      {
+        "id": "m-323-v-15",
+        "instruction": "Vire à esquerda na Rua Joaquim Manuel de Macedo",
+        "streetName": "Rua Joaquim Manuel de Macedo",
+        "turnType": "turn-left",
+        "lat": -3.76997,
+        "lng": -38.58821
+      },
+      {
+        "id": "m-323-v-16",
         "instruction": "Vire à esquerda na Rua Boa Vista",
         "streetName": "Rua Boa Vista",
         "turnType": "turn-left",
-        "lat": -3.76797,
-        "lng": -38.58807
+        "lat": -3.76834,
+        "lng": -38.58738
       },
       {
-        "id": "m-323-v-11",
-        "instruction": "Chegada em João XXIII (Rua Boa Vista)",
-        "streetName": "João XXIII (Rua Boa Vista)",
+        "id": "m-323-v-17",
+        "instruction": "Chegada em Início/Final De Linha | Seletivo (320/323) - João XXIII",
+        "streetName": "Início/Final De Linha | Seletivo (320/323) - João XXIII",
         "turnType": "terminal",
         "lat": -3.76757,
         "lng": -38.58884
@@ -59531,43 +59565,103 @@ const GENERATED_PHOTO_LINES: BusLine[] = [
     "stopsIda": [
       {
         "id": "stop-323-i1",
-        "name": "João XXIII (Rua Boa Vista)",
+        "name": "Início/Final De Linha | Seletivo (320/323) - João XXIII",
         "code": "323-I1",
-        "lat": -3.76758,
+        "lat": -3.76757,
         "lng": -38.58884,
         "order": 1,
         "isTerminal": true,
-        "street": "Rua Boa Vista (João XXIII)"
+        "street": "Início / Final de Linha"
       },
       {
         "id": "stop-323-i2",
-        "name": "Rua Cacilda Becker / Center Box",
+        "name": "Rua Brigadeiro Torres, 1457 - João XXIII",
         "code": "323-I2",
-        "lat": -3.77312,
-        "lng": -38.58827,
+        "lat": -3.76938,
+        "lng": -38.58186,
         "order": 2,
         "isTerminal": false,
-        "street": "Rua Prof. Heribaldo Costa"
+        "street": "Rua Brigadeiro Torres, 1457 - João XXIII"
       },
       {
         "id": "stop-323-i3",
-        "name": "Av. Augusto dos Anjos (Jóquei Clube)",
+        "name": "Rua Araripe Macêdo, 673 - João XXIII",
         "code": "323-I3",
-        "lat": -3.77102,
-        "lng": -38.57087,
+        "lat": -3.77097,
+        "lng": -38.5802,
         "order": 3,
         "isTerminal": false,
-        "street": "Rua Cacilda Becker"
+        "street": "Rua Araripe Macêdo, 673 - João XXIII"
       },
       {
         "id": "stop-323-i4",
-        "name": "Terminal Lagoa",
+        "name": "Rua Araripe Macêdo, 475 - Jóquei Clube",
         "code": "323-I4",
-        "lat": -3.7713,
-        "lng": -38.5704,
+        "lat": -3.77186,
+        "lng": -38.57848,
         "order": 4,
+        "isTerminal": false,
+        "street": "Rua Araripe Macêdo, 475 - Jóquei Clube"
+      },
+      {
+        "id": "stop-323-i5",
+        "name": "Rua Melo De Oliveira | Caixa Econômica Federal - Jóquei Clube",
+        "code": "323-I5",
+        "lat": -3.77483,
+        "lng": -38.5794,
+        "order": 5,
+        "isTerminal": false,
+        "street": "Rua Melo De Oliveira"
+      },
+      {
+        "id": "stop-323-i6",
+        "name": "Rua Perdigão De Oliveira, 915 - Jóquei Clube",
+        "code": "323-I6",
+        "lat": -3.77475,
+        "lng": -38.57761,
+        "order": 6,
+        "isTerminal": false,
+        "street": "Rua Perdigão De Oliveira, 915 - Jóquei Clube"
+      },
+      {
+        "id": "stop-323-i7",
+        "name": "Rua Perdigão De Oliveira, 665 - Jóquei Clube",
+        "code": "323-I7",
+        "lat": -3.77496,
+        "lng": -38.57571,
+        "order": 7,
+        "isTerminal": false,
+        "street": "Rua Perdigão De Oliveira, 665 - Jóquei Clube"
+      },
+      {
+        "id": "stop-323-i8",
+        "name": "Avenida Augusto Dos Anjos, S/N - Parangaba",
+        "code": "323-I8",
+        "lat": -3.77348,
+        "lng": -38.57321,
+        "order": 8,
+        "isTerminal": false,
+        "street": "Avenida Augusto Dos Anjos, S/N - Parangaba"
+      },
+      {
+        "id": "stop-323-i9",
+        "name": "Avenida Augusto Dos Anjos, S/N - Parangaba",
+        "code": "323-I9",
+        "lat": -3.77198,
+        "lng": -38.57178,
+        "order": 9,
+        "isTerminal": false,
+        "street": "Avenida Augusto Dos Anjos, S/N - Parangaba"
+      },
+      {
+        "id": "stop-323-i10",
+        "name": "Terminal Lagoa",
+        "code": "323-I10",
+        "lat": -3.77107,
+        "lng": -38.57041,
+        "order": 10,
         "isTerminal": true,
-        "street": "Rua Júlio Braga"
+        "street": "Terminal Lagoa"
       }
     ],
     "stopsVolta": [
@@ -59575,41 +59669,171 @@ const GENERATED_PHOTO_LINES: BusLine[] = [
         "id": "stop-323-v1",
         "name": "Terminal Lagoa",
         "code": "323-V1",
-        "lat": -3.7713,
-        "lng": -38.5704,
+        "lat": -3.77107,
+        "lng": -38.57041,
         "order": 1,
         "isTerminal": true,
         "street": "Terminal Lagoa"
       },
       {
         "id": "stop-323-v2",
-        "name": "Av. Augusto dos Anjos (Jóquei Clube)",
+        "name": "Avenida Augusto Dos Anjos | Condomínio Encanto Parangaba - Jóquei Clube",
         "code": "323-V2",
         "lat": -3.77102,
         "lng": -38.57087,
         "order": 2,
         "isTerminal": false,
-        "street": "Av. Augusto dos Anjos"
+        "street": "Avenida Augusto Dos Anjos"
       },
       {
         "id": "stop-323-v3",
-        "name": "Rua Cacilda Becker / Center Box",
+        "name": "Avenida Augusto Dos Anjos, 766 - Jóquei Clube",
         "code": "323-V3",
-        "lat": -3.77312,
-        "lng": -38.58827,
+        "lat": -3.77169,
+        "lng": -38.57151,
         "order": 3,
         "isTerminal": false,
-        "street": "Rua Perdigão de Oliveira"
+        "street": "Avenida Augusto Dos Anjos, 766 - Jóquei Clube"
       },
       {
         "id": "stop-323-v4",
-        "name": "João XXIII (Rua Boa Vista)",
+        "name": "Rua Perdigão De Oliveira, S/N - Jóquei Clube",
         "code": "323-V4",
-        "lat": -3.76758,
-        "lng": -38.58884,
+        "lat": -3.77496,
+        "lng": -38.57571,
         "order": 4,
+        "isTerminal": false,
+        "street": "Rua Perdigão De Oliveira, S/N - Jóquei Clube"
+      },
+      {
+        "id": "stop-323-v5",
+        "name": "Rua Perdigão De Oliveira, 784 - Jóquei Clube",
+        "code": "323-V5",
+        "lat": -3.77371,
+        "lng": -38.58022,
+        "order": 5,
+        "isTerminal": false,
+        "street": "Rua Perdigão De Oliveira, 784 - Jóquei Clube"
+      },
+      {
+        "id": "stop-323-v6",
+        "name": "Rua Perdigão De Oliveira | Eco Ponto - Jóquei Clube",
+        "code": "323-V6",
+        "lat": -3.77339,
+        "lng": -38.58084,
+        "order": 6,
+        "isTerminal": false,
+        "street": "Rua Perdigão De Oliveira"
+      },
+      {
+        "id": "stop-323-v7",
+        "name": "Rua Melo De Oliveira, S/N - Jóquei Clube",
+        "code": "323-V7",
+        "lat": -3.7743,
+        "lng": -38.58131,
+        "order": 7,
+        "isTerminal": false,
+        "street": "Rua Melo De Oliveira, S/N - Jóquei Clube"
+      },
+      {
+        "id": "stop-323-v8",
+        "name": "Rua Melo De Oliveira | Colégio Lima Nogueira - Jóquei Clube",
+        "code": "323-V8",
+        "lat": -3.7753,
+        "lng": -38.58183,
+        "order": 8,
+        "isTerminal": false,
+        "street": "Rua Melo De Oliveira"
+      },
+      {
+        "id": "stop-323-v9",
+        "name": "Rua Júlio Braga, 1378 - João XXIII",
+        "code": "323-V9",
+        "lat": -3.77478,
+        "lng": -38.58261,
+        "order": 9,
+        "isTerminal": false,
+        "street": "Rua Júlio Braga, 1378 - João XXIII"
+      },
+      {
+        "id": "stop-323-v10",
+        "name": "Rua Júlio Braga, 1530 - João XXIII",
+        "code": "323-V10",
+        "lat": -3.77392,
+        "lng": -38.58676,
+        "order": 10,
+        "isTerminal": false,
+        "street": "Rua Júlio Braga, 1530 - João XXIII"
+      },
+      {
+        "id": "stop-323-v11",
+        "name": "Rua Júlio Braga, S/N - João XXIII",
+        "code": "323-V11",
+        "lat": -3.77068,
+        "lng": -38.58946,
+        "order": 11,
+        "isTerminal": false,
+        "street": "Rua Júlio Braga, S/N - João XXIII"
+      },
+      {
+        "id": "stop-323-v12",
+        "name": "Rua Cacilda Becker | Center Box - João XXIII",
+        "code": "323-V12",
+        "lat": -3.76908,
+        "lng": -38.58994,
+        "order": 12,
+        "isTerminal": false,
+        "street": "Rua Cacilda Becker"
+      },
+      {
+        "id": "stop-323-v13",
+        "name": "Rua Cacilda Becker, 500 - João XXIII",
+        "code": "323-V13",
+        "lat": -3.76965,
+        "lng": -38.58885,
+        "order": 13,
+        "isTerminal": false,
+        "street": "Rua Cacilda Becker, 500 - João XXIII"
+      },
+      {
+        "id": "stop-323-v14",
+        "name": "Rua Professor Heribaldo Costa, 2037 - João XXIII",
+        "code": "323-V14",
+        "lat": -3.76933,
+        "lng": -38.58789,
+        "order": 14,
+        "isTerminal": false,
+        "street": "Rua Professor Heribaldo Costa, 2037 - João XXIII"
+      },
+      {
+        "id": "stop-323-v15",
+        "name": "Rua Boa Vista, 805 - João XXIII",
+        "code": "323-V15",
+        "lat": -3.76825,
+        "lng": -38.58754,
+        "order": 15,
+        "isTerminal": false,
+        "street": "Rua Boa Vista, 805 - João XXIII"
+      },
+      {
+        "id": "stop-323-v16",
+        "name": "Rua Boa Vista, S/N - João XXIII",
+        "code": "323-V16",
+        "lat": -3.76797,
+        "lng": -38.58807,
+        "order": 16,
+        "isTerminal": false,
+        "street": "Rua Boa Vista, S/N - João XXIII"
+      },
+      {
+        "id": "stop-323-v17",
+        "name": "Início/Final De Linha | Seletivo (320/323) - João XXIII",
+        "code": "323-V17",
+        "lat": -3.76757,
+        "lng": -38.58884,
+        "order": 17,
         "isTerminal": true,
-        "street": "Rua Júlio Braga"
+        "street": "Início / Final de Linha"
       }
     ],
     "routePathIda": [
@@ -59618,120 +59842,12 @@ const GENERATED_PHOTO_LINES: BusLine[] = [
         -38.58884
       ],
       [
-        -3.76718,
-        -38.5896
+        -3.76759,
+        -38.58882
       ],
       [
-        -3.76793,
-        -38.59
-      ],
-      [
-        -3.76803,
-        -38.59005
-      ],
-      [
-        -3.76816,
-        -38.59011
-      ],
-      [
-        -3.76882,
-        -38.59038
-      ],
-      [
-        -3.76885,
-        -38.59039
-      ],
-      [
-        -3.76896,
-        -38.59045
-      ],
-      [
-        -3.76913,
-        -38.59054
-      ],
-      [
-        -3.76935,
-        -38.59063
-      ],
-      [
-        -3.76953,
-        -38.59067
-      ],
-      [
-        -3.76969,
-        -38.59067
-      ],
-      [
-        -3.76992,
-        -38.59063
-      ],
-      [
-        -3.77003,
-        -38.59057
-      ],
-      [
-        -3.7703,
-        -38.59044
-      ],
-      [
-        -3.77101,
-        -38.59011
-      ],
-      [
-        -3.77107,
-        -38.59007
-      ],
-      [
-        -3.77176,
-        -38.58975
-      ],
-      [
-        -3.77186,
-        -38.5897
-      ],
-      [
-        -3.77239,
-        -38.58942
-      ],
-      [
-        -3.77296,
-        -38.58914
-      ],
-      [
-        -3.77354,
-        -38.58883
-      ],
-      [
-        -3.77324,
-        -38.58821
-      ],
-      [
-        -3.77312,
-        -38.58827
-      ],
-      [
-        -3.77208,
-        -38.5888
-      ],
-      [
-        -3.77147,
-        -38.5891
-      ],
-      [
-        -3.77077,
-        -38.58943
-      ],
-      [
-        -3.77046,
-        -38.58925
-      ],
-      [
-        -3.76965,
-        -38.58885
-      ],
-      [
-        -3.769,
-        -38.58851
+        -3.76797,
+        -38.58807
       ],
       [
         -3.76801,
@@ -59818,100 +59934,172 @@ const GENERATED_PHOTO_LINES: BusLine[] = [
         -38.58161
       ],
       [
-        -3.76921,
-        -38.58104
+        -3.76938,
+        -38.58186
       ],
       [
-        -3.76949,
-        -38.58061
+        -3.76953,
+        -38.58194
       ],
       [
-        -3.76981,
-        -38.58003
+        -3.77023,
+        -38.58231
       ],
       [
-        -3.77018,
-        -38.57928
+        -3.77031,
+        -38.5821
       ],
       [
-        -3.77021,
-        -38.57923
+        -3.77034,
+        -38.58199
       ],
       [
-        -3.77022,
-        -38.57922
+        -3.77033,
+        -38.58178
       ],
       [
-        -3.77027,
-        -38.57912
+        -3.77032,
+        -38.58158
       ],
       [
-        -3.7703,
-        -38.57906
+        -3.77035,
+        -38.58141
       ],
       [
-        -3.77069,
+        -3.77039,
+        -38.58129
+      ],
+      [
+        -3.7705,
+        -38.58108
+      ],
+      [
+        -3.7708,
+        -38.58054
+      ],
+      [
+        -3.77097,
+        -38.5802
+      ],
+      [
+        -3.77121,
+        -38.57972
+      ],
+      [
+        -3.77126,
+        -38.57962
+      ],
+      [
+        -3.77128,
+        -38.57959
+      ],
+      [
+        -3.77168,
+        -38.57882
+      ],
+      [
+        -3.77186,
+        -38.57848
+      ],
+      [
+        -3.7721,
+        -38.57801
+      ],
+      [
+        -3.77272,
         -38.57832
       ],
       [
-        -3.77107,
-        -38.57756
+        -3.77337,
+        -38.57866
       ],
       [
-        -3.77109,
-        -38.57752
+        -3.77383,
+        -38.5789
       ],
       [
-        -3.77111,
-        -38.57749
+        -3.77427,
+        -38.57913
       ],
       [
-        -3.77113,
-        -38.57745
+        -3.77479,
+        -38.57938
       ],
       [
-        -3.77133,
-        -38.57709
+        -3.77483,
+        -38.5794
       ],
       [
-        -3.77156,
-        -38.57665
+        -3.7752,
+        -38.57959
       ],
       [
-        -3.77177,
-        -38.57627
+        -3.77561,
+        -38.57878
       ],
       [
-        -3.77182,
-        -38.57618
+        -3.77517,
+        -38.57855
       ],
       [
-        -3.772,
-        -38.57586
+        -3.77468,
+        -38.57831
       ],
       [
-        -3.77223,
-        -38.57545
+        -3.77472,
+        -38.57792
       ],
       [
-        -3.77237,
-        -38.5752
+        -3.77475,
+        -38.57761
       ],
       [
-        -3.77245,
-        -38.57505
+        -3.77478,
+        -38.57729
       ],
       [
-        -3.77287,
-        -38.57426
+        -3.77485,
+        -38.57668
       ],
       [
-        -3.77339,
-        -38.5733
+        -3.77494,
+        -38.57594
       ],
       [
-        -3.77341,
-        -38.57329
+        -3.77496,
+        -38.57571
+      ],
+      [
+        -3.77501,
+        -38.57526
+      ],
+      [
+        -3.77507,
+        -38.57487
+      ],
+      [
+        -3.77511,
+        -38.57477
+      ],
+      [
+        -3.77513,
+        -38.57472
+      ],
+      [
+        -3.77508,
+        -38.57467
+      ],
+      [
+        -3.77437,
+        -38.57404
+      ],
+      [
+        -3.77382,
+        -38.57353
+      ],
+      [
+        -3.77355,
+        -38.57328
       ],
       [
         -3.77348,
@@ -59986,10 +60174,6 @@ const GENERATED_PHOTO_LINES: BusLine[] = [
         -38.57087
       ],
       [
-        -3.77089,
-        -38.57077
-      ],
-      [
         -3.77087,
         -38.57076
       ],
@@ -60052,10 +60236,6 @@ const GENERATED_PHOTO_LINES: BusLine[] = [
         -38.57076
       ],
       [
-        -3.77089,
-        -38.57077
-      ],
-      [
         -3.77102,
         -38.57087
       ],
@@ -60078,6 +60258,10 @@ const GENERATED_PHOTO_LINES: BusLine[] = [
       [
         -3.77133,
         -38.57115
+      ],
+      [
+        -3.77169,
+        -38.57151
       ],
       [
         -3.77187,
@@ -60148,96 +60332,112 @@ const GENERATED_PHOTO_LINES: BusLine[] = [
         -38.57472
       ],
       [
-        -3.7752,
-        -38.57478
+        -3.77511,
+        -38.57477
       ],
       [
-        -3.77573,
-        -38.57527
+        -3.77507,
+        -38.57487
       ],
       [
-        -3.77603,
-        -38.57553
+        -3.77501,
+        -38.57526
       ],
       [
-        -3.77664,
-        -38.57608
+        -3.77496,
+        -38.57571
       ],
       [
-        -3.77671,
-        -38.57614
+        -3.77494,
+        -38.57594
       ],
       [
-        -3.77677,
-        -38.57619
+        -3.77485,
+        -38.57668
       ],
       [
-        -3.77678,
-        -38.5762
+        -3.7743,
+        -38.57663
       ],
       [
-        -3.77675,
-        -38.57627
+        -3.77406,
+        -38.57661
       ],
       [
-        -3.77652,
-        -38.57685
+        -3.774,
+        -38.57709
       ],
       [
-        -3.77651,
-        -38.57686
+        -3.77398,
+        -38.5772
       ],
       [
-        -3.77647,
-        -38.57697
+        -3.77393,
+        -38.57757
       ],
       [
-        -3.77645,
-        -38.57706
+        -3.77381,
+        -38.57786
       ],
       [
-        -3.77644,
-        -38.57743
+        -3.77339,
+        -38.57861
       ],
       [
-        -3.77643,
-        -38.57761
+        -3.77337,
+        -38.57866
       ],
       [
-        -3.77641,
-        -38.57776
+        -3.77334,
+        -38.5787
       ],
       [
-        -3.77634,
-        -38.5781
+        -3.77296,
+        -38.57946
       ],
       [
-        -3.77598,
-        -38.57895
+        -3.773,
+        -38.57948
       ],
       [
-        -3.77576,
-        -38.57988
+        -3.77329,
+        -38.57964
       ],
       [
-        -3.77555,
-        -38.58081
+        -3.77338,
+        -38.57968
       ],
       [
-        -3.77546,
-        -38.58109
+        -3.77386,
+        -38.57993
       ],
       [
-        -3.77534,
-        -38.58164
+        -3.77383,
+        -38.57997
       ],
       [
-        -3.77533,
-        -38.58169
+        -3.77371,
+        -38.58022
       ],
       [
-        -3.77532,
-        -38.58172
+        -3.77345,
+        -38.58075
+      ],
+      [
+        -3.77339,
+        -38.58084
+      ],
+      [
+        -3.77393,
+        -38.58111
+      ],
+      [
+        -3.7743,
+        -38.58131
+      ],
+      [
+        -3.77523,
+        -38.58179
       ],
       [
         -3.7753,
@@ -60400,10 +60600,6 @@ const GENERATED_PHOTO_LINES: BusLine[] = [
         -38.58821
       ],
       [
-        -3.77312,
-        -38.58827
-      ],
-      [
         -3.77208,
         -38.5888
       ],
@@ -60440,8 +60636,60 @@ const GENERATED_PHOTO_LINES: BusLine[] = [
         -38.58858
       ],
       [
-        -3.76839,
-        -38.58827
+        -3.76858,
+        -38.58933
+      ],
+      [
+        -3.76816,
+        -38.59011
+      ],
+      [
+        -3.76882,
+        -38.59038
+      ],
+      [
+        -3.76896,
+        -38.59018
+      ],
+      [
+        -3.76908,
+        -38.58994
+      ],
+      [
+        -3.76923,
+        -38.58965
+      ],
+      [
+        -3.76961,
+        -38.58892
+      ],
+      [
+        -3.76965,
+        -38.58885
+      ],
+      [
+        -3.76997,
+        -38.58821
+      ],
+      [
+        -3.76933,
+        -38.58789
+      ],
+      [
+        -3.76884,
+        -38.58764
+      ],
+      [
+        -3.76834,
+        -38.58738
+      ],
+      [
+        -3.76825,
+        -38.58754
+      ],
+      [
+        -3.76801,
+        -38.588
       ],
       [
         -3.76797,

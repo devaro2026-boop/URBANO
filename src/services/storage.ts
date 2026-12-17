@@ -5,8 +5,8 @@ import { TursoService } from './tursoService';
 
 const STORAGE_KEYS = {
   LINES: 'tu_bus_lines_v1',
-  PHOTO_SEED_FLAG: 'tu_photo_35_seeded_v5',
-  LEGACY_PHOTO_SEED_FLAG: 'tu_photo_35_seeded_v4',
+  PHOTO_SEED_FLAG: 'tu_photo_35_seeded_v6',
+  LEGACY_PHOTO_SEED_FLAG: 'tu_photo_35_seeded_v5',
   VEHICLES: 'tu_bus_vehicles_v1',
   INCIDENTS: 'tu_incidents_v1',
   ACTIVE_TRIP: 'tu_active_trip_v1',

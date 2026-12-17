@@ -42,11 +42,26 @@ export const StorageService = {
 
       const remoteLines = await TursoService.get(STORAGE_KEYS.LINES);
       const localLines = this.getLines();
-      if (remoteLines && Array.isArray(remoteLines) && remoteLines.length > 0 && localLines.length === 0) {
-        localStorage.setItem(STORAGE_KEYS.LINES, JSON.stringify(remoteLines));
+      if (remoteLines && Array.isArray(remoteLines) && remoteLines.length > 0) {
+        // If remote has lines, always merge or prefer remote cloud state
+        const mergedMap = new Map<string, BusLine>();
+        // Add remote first
+        for (const rl of remoteLines) {
+          mergedMap.set(rl.id, rl);
+        }
+        // Add local custom/new lines not yet synced
+        for (const ll of localLines) {
+          mergedMap.set(ll.id, ll);
+        }
+        const combined = Array.from(mergedMap.values());
+        localStorage.setItem(STORAGE_KEYS.LINES, JSON.stringify(combined));
         window.dispatchEvent(new CustomEvent('vfc_lines_updated'));
+        // Push combined back to Turso
+        await TursoService.set(STORAGE_KEYS.LINES, combined);
+        await TursoService.syncRelationalData(combined, this.getVehicles());
       } else if (localLines.length > 0) {
         await TursoService.set(STORAGE_KEYS.LINES, localLines);
+        await TursoService.syncRelationalData(localLines, this.getVehicles());
       }
 
       const remoteVehicles = await TursoService.get(STORAGE_KEYS.VEHICLES);
